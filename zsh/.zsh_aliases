@@ -37,12 +37,42 @@ if lsb_release -a | grep -q Manjaro
         alias uu="sudo apt update; sudo apt upgrade"
 fi
 
-alias h='history | grep'
+alias h='history -E | grep'
 alias sv='sudo nvim'
 alias v='nvim'
 alias zshconfig="nvim ~/.zshrc"
 alias history_edit="nvim ~/.zsh_history"
 alias he="nvim ~/.zsh_history"
+
+delete_history() {
+    local n=${1:-1}
+    if ! [[ "$n" =~ ^[0-9]+$ ]] || (( n < 1 )); then
+        echo "Usage: delete_history [N]" >&2
+        echo "  N: positive integer, number of history entries to delete (default: 1)" >&2
+        return 1
+    fi
+    local histfile="${HISTFILE:-$HOME/.zsh_history}"
+    fc -W "$histfile"
+    python3 - "$histfile" "$(( n + 1 ))" << 'PYEOF'
+import sys, re
+path, n = sys.argv[1], int(sys.argv[2])
+with open(path, "rb") as f:
+    lines = f.readlines()
+ext_re = re.compile(rb"^: \d+:\d+;")
+is_extended = any(ext_re.match(l) for l in lines[:20])
+if is_extended:
+    starts = [i for i, l in enumerate(lines) if ext_re.match(l)]
+else:
+    starts = [0] + [i for i in range(1, len(lines))
+                    if not lines[i-1].rstrip(b"\n").endswith(b"\\")]
+if n >= len(starts):
+    open(path, "wb").close()
+else:
+    with open(path, "wb") as f:
+        f.writelines(lines[:starts[-n]])
+PYEOF
+    fc -R "$histfile"
+}
 
 
 # VPN
