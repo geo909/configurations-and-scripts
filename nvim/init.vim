@@ -15,7 +15,6 @@ Plug 'SirVer/ultisnips'
 Plug 'sbdchd/neoformat'
 Plug 'preservim/nerdtree'
 Plug 'neomake/neomake'
-Plug 'vim-scripts/YankRing.vim'
 Plug 'plasticboy/vim-markdown'
 Plug 'majutsushi/tagbar'
 Plug 'kassio/neoterm'
@@ -47,11 +46,25 @@ set autoindent smartindent      " turn on auto/smart indenting
 set hidden                      " Be able to change buffer without saving
 let mapleader = ","
 set clipboard=unnamedplus       " Share clipboard between vim instances <- sudo pacman -S xclip
+if has('nvim') && !empty($WAYLAND_DISPLAY) && executable('wl-copy') && executable('wl-paste')
+  let g:clipboard = {
+        \ 'name': 'wl-clipboard',
+        \ 'copy': {
+        \   '+': ['wl-copy', '--type', 'text/plain'],
+        \   '*': ['wl-copy', '--primary', '--type', 'text/plain'],
+        \ },
+        \ 'paste': {
+        \   '+': ['wl-paste', '--no-newline'],
+        \   '*': ['wl-paste', '--no-newline', '--primary'],
+        \ },
+        \ 'cache_enabled': 0,
+        \ }
+endif
 set foldlevelstart=99           " Do not fold when file launches
 set encoding=utf-8
 set splitright
-set visualbell                  " This is actually for pycharm, otherwise it beeps 
- 
+set visualbell                  " This is actually for pycharm, otherwise it beeps
+
 
 " Terminal
 "" Run xfce4-terminal on shortcut
@@ -83,7 +96,7 @@ nnoremap <a-t> :silent !xfce4-terminal &<cr>
 
 "au BufEnter * call SmartInsert()
 
-"" 
+""
 " Mappings ==================================================================
 
 "" Easier buffer switching
@@ -172,11 +185,73 @@ let g:NERDTreeDirArrowCollapsible = '▾'
 let NERDTreeMapActivateNode='l'
 
 
-"" Yankring and yanking:
-let g:yankring_history_dir='$HOME/.config/nvim'
-nnoremap <silent> yb :YRShow<CR> " Open YankRing Buffer
-"let g:yankring_replace_n_pkey = 'yp'
-"let g:yankring_replace_n_nkey = 'yn'
+"" Simple yank history (plugin-free)
+let g:yank_history_max = 100
+let s:yank_history = []
+let s:yank_history_idx = -1
+
+augroup user_yank_history
+    autocmd!
+    autocmd TextYankPost * call <SID>TrackYankHistory()
+augroup END
+
+function! s:TrackYankHistory() abort
+    if get(v:event, 'operator', '') !=# 'y'
+        return
+    endif
+
+    let l:entry = {
+                \ 'lines': copy(get(v:event, 'regcontents', [])),
+                \ 'type': get(v:event, 'regtype', 'v')
+                \ }
+
+    if empty(l:entry.lines)
+        return
+    endif
+
+    if !empty(s:yank_history)
+                \ && s:yank_history[0].lines ==# l:entry.lines
+                \ && s:yank_history[0].type ==# l:entry.type
+        let s:yank_history_idx = 0
+        return
+    endif
+
+    call insert(s:yank_history, l:entry, 0)
+
+    if len(s:yank_history) > g:yank_history_max
+        call remove(s:yank_history, g:yank_history_max, -1)
+    endif
+
+    let s:yank_history_idx = 0
+endfunction
+
+function! s:PutFromYankHistory(step) abort
+    if empty(s:yank_history)
+        echo 'Yank history is empty'
+        return
+    endif
+
+    let l:count = len(s:yank_history)
+    let s:yank_history_idx = (s:yank_history_idx + a:step + l:count) % l:count
+    let l:item = s:yank_history[s:yank_history_idx]
+
+    call setreg('"', l:item.lines, l:item.type)
+
+    if has('unnamedplus') && &clipboard =~# '\<unnamedplus\>'
+        call setreg('+', l:item.lines, l:item.type)
+    endif
+    if &clipboard =~# '\<unnamed\>'
+        call setreg('*', l:item.lines, l:item.type)
+    endif
+
+    normal! p
+endfunction
+
+nnoremap <silent> <C-p> :<C-u>call <SID>PutFromYankHistory(1)<CR>
+nnoremap <silent> <C-n> :<C-u>call <SID>PutFromYankHistory(-1)<CR>
+
+
+
 
 "" Ultisnips
 " let g:UltiSnipsExpandTrigger="fj"
