@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-source "$(dirname "$0")/../colors.sh"
+source "$(dirname "$0")/colors.sh"
 
 # Fetch the raw acpi output
 ACPI_OUT=$(acpi -b 2>/dev/null | head -n 1)

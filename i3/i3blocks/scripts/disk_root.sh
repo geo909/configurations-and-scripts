@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-source "$(dirname "$0")/../colors.sh"
+source "$(dirname "$0")/colors.sh"
 
 # Read disk usage for /
 read -r USED_PCT AVAIL <<< "$(df -hP / | awk 'NR==2 {gsub(/%/,"",$5); print $5, $4}')"

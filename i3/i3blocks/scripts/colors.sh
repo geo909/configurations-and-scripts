@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Shared color palette for i3blocks scripts.
-# Source this file in any block script: source "$(dirname "$0")/../colors.sh"
+# Source this file in any block script: source "$(dirname "$0")/colors.sh"
 
 RED="#ff4d4d"
 ORANGE="#ffb347"

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-source "$(dirname "$0")/../colors.sh"
+source "$(dirname "$0")/colors.sh"
 
 # Isolate the Tctl value from your AMD sensor dump and drop the symbols
 RAW_TEMP=$(sensors 2>/dev/null | awk '/Tctl:/ {print $2}' | tr -d '+°C')

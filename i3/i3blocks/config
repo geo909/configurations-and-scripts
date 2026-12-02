@@ -3,32 +3,39 @@ separator_block_width=25
 markup=pango
 
 [memory]
-command=~/.config/i3/scripts/blocks/memory.sh
+command=~/.config/i3/i3blocks/scripts/memory.sh
 interval=10
 
-[temperature]
-command=~/.config/i3/scripts/blocks/temp.sh
+[load]
+command=~/.config/i3/i3blocks/scripts/load.sh
 interval=5
+
+[temperature]
+command=~/.config/i3/i3blocks/scripts/temp.sh
+interval=5
+
+[battery]
+command=~/.config/i3/i3blocks/scripts/battery.sh
+interval=60
+
+[disk_root]
+command=~/.config/i3/i3blocks/scripts/disk_root.sh
+interval=60
 
 [keyboard]
-command=~/.config/i3/scripts/blocks/keyboard.sh
+command=~/.config/i3/i3blocks/scripts/keyboard.sh
 interval=1
-
-[load]
-command=~/.config/i3/scripts/blocks/load.sh
-interval=5
 
 [time]
 command=date '+%a, %b %d - %H:%M'
 interval=30
+#separator=false
 
-[battery]
-command=~/.config/i3/scripts/blocks/battery.sh
-interval=60
+[weather]
+command=~/.config/i3/scripts/weather.sh 2 6
+interval=3600
 
-[disk_root]
-command=~/.config/i3/scripts/blocks/disk_root.sh
-interval=60
-
-
+#[spacer]
+#full_text= 
+#min_width=1
 
