@@ -366,6 +366,7 @@ exec --no-startup-id nm-applet
 exec --no-startup-id flameshot
 # setxkbmap moved to ~/.xprofile (applies at X session start, not just i3)
 exec --no-startup-id blueman-applet
+exec --no-startup-id redshift-gtk
 #
 
 #exec_always --no-startup-id ff-theme-util
