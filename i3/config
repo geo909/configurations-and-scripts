@@ -303,7 +303,8 @@ for_window [urgent=latest] focus
 bindsym $mod+Shift+c reload
 
 # restart i3 inplace (preserves your layout/session, can be used to upgrade i3)
-bindsym $mod+Shift+r restart
+# also re-applies ~/.xprofile (keyboard layout), which X resets on dock/keyboard hotplug
+bindsym $mod+Shift+r exec --no-startup-id sh ~/.xprofile; restart
 
 # exit i3 (logs you out of your X session)
 bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcut. Do you really want to exit i3? This will end your X session.' -b 'Yes, exit i3' 'i3-msg exit'"
@@ -367,6 +368,9 @@ exec --no-startup-id flameshot
 # setxkbmap moved to ~/.xprofile (applies at X session start, not just i3)
 exec --no-startup-id blueman-applet
 exec --no-startup-id redshift-gtk
+# XFCE settings daemon: re-applies the keyboard layout (xfconf channel keyboard-layout)
+# when X resets it on dock/keyboard hotplug, and shows the display-switch popup
+exec --no-startup-id xfsettingsd
 #
 
 #exec_always --no-startup-id ff-theme-util
