@@ -26,6 +26,11 @@ interval=60
 command=~/.config/i3/i3blocks/scripts/keyboard.sh
 interval=1
 
+[vpn]
+command=~/.config/i3/i3blocks/scripts/vpn.sh
+interval=10
+signal=13
+
 [redshift]
 command=~/.config/i3/i3blocks/scripts/redshift.sh
 interval=10

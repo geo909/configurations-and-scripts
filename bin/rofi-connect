@@ -1,0 +1,237 @@
+#!/usr/bin/env zsh
+# rofi launcher with three modes, switch with Tab:
+#   bluetooth - paired devices (battery, state), toggle connect/disconnect, scan+pair new ones
+#   audio     - pick the default output (PipeWire sinks + paired-but-disconnected Bluetooth)
+#   vpn       - connect/disconnect/reconnect the work VPN (openvpn3)
+#
+# Usage: rofi-connect [bluetooth|audio|vpn]     (optional: mode to start in)
+# The same file is also rofi's script backend (rofi passes it "<mode> [selection]").
+
+self=${0:A}
+VPN_CONFIG=~/.vpn/ferryhopper.ovpn
+VPN_SESSIONS='/net/openvpn/v3/sessions/[^[:space:]]*'
+
+notify() { command -v notify-send >/dev/null && notify-send -i "${2:-network-wireless}" "$1" "$3"; print -r -- "$1 $3"; }
+
+# ---------- rofi protocol helpers ----------
+# mode-level options must each be on their own line (only per-row options share a line)
+header() { printf '\0prompt\x1f%s\n\0no-custom\x1ftrue\n\0message\x1f%s\n' "$1" "$2"; }
+row()    { printf '%s\0info\x1f%s\n' "$1" "$3"; }   # $2 (icon name) intentionally unused: mixed icon themes looked broken
+detach() { setsid -f "$self" __act "$@" >/dev/null 2>&1 </dev/null; }
+
+# ---------- bluetooth ----------
+bt_connected() { bluetoothctl info "$1" 2>/dev/null | grep -q 'Connected: yes'; }
+bt_name()      { bluetoothctl info "$1" 2>/dev/null | sed -n 's/^\s*Name: //p'; }
+
+# sink id (wpctl) of the Bluetooth device with this MAC, if its sink exists
+sink_for_mac() {
+    local id
+    for id in $(wpctl status | awk '/Sinks:/{s=1;next} /Sink endpoints:|Sources:/{s=0} s && match($0,/[0-9]+\./){print substr($0,RSTART,RLENGTH-1)}'); do
+        wpctl inspect "$id" 2>/dev/null | grep -qF "api.bluez5.address = \"$1\"" && { print -r -- "$id"; return 0; }
+    done
+    return 1
+}
+
+bt_connect() {   # $1 = mac
+    local mac=$1 name i id
+    name=$(bt_name "$mac")
+    rfkill unblock bluetooth
+    bluetoothctl power on >/dev/null
+    if ! bt_connected "$mac"; then
+        for i in 1 2 3; do
+            bluetoothctl --timeout 10 connect "$mac" >/dev/null 2>&1 && bt_connected "$mac" && break
+            sleep 2
+        done
+        bt_connected "$mac" || { notify "Could not connect to $name" dialog-error "Is it on and in range?"; return 1; }
+    fi
+    # audio device? make it the default output
+    if bluetoothctl info "$mac" | grep -q 'Audio Sink'; then
+        for i in {1..10}; do id=$(sink_for_mac "$mac") && break; sleep 1; done
+        if [[ -n "$id" ]]; then
+            wpctl set-default "$id"
+            notify "$name connected" audio-headphones "Set as default output"
+        else
+            notify "$name connected" audio-headphones "No audio sink appeared"
+        fi
+    else
+        notify "$name connected" bluetooth
+    fi
+}
+
+bt_list() {
+    header Bluetooth "Enter: connect / disconnect  ·  Tab: next mode"
+    local mac info nm ic bat line pass
+    local -a macs; macs=(${(f)"$(bluetoothctl devices Paired | awk '{print $2}')"})
+    for pass in on off; do          # connected devices first
+        for mac in $macs; do
+            info=$(bluetoothctl info "$mac")
+            [[ $pass == on && $info != *"Connected: yes"* ]] && continue
+            [[ $pass == off && $info == *"Connected: yes"* ]] && continue
+            nm=$(sed -n 's/^\s*Name: //p' <<<"$info")
+            ic=$(sed -n 's/^\s*Icon: //p' <<<"$info"); ic=${ic:-bluetooth}
+            if [[ $pass == on ]]; then
+                bat=$(sed -n 's/.*Battery Percentage: .*(\([0-9]*\)).*/\1/p' <<<"$info")
+                line="●  $nm  ·  connected${bat:+  ·  ${bat}%}"
+            else
+                line="○  $nm"
+            fi
+            row "$line" "$ic" "$mac"
+        done
+    done
+    row "+  Scan for new devices…" - scan
+}
+
+bt_scan_list() {
+    bluetoothctl --timeout 8 scan on >/dev/null 2>&1
+    local paired found mac nm n=0
+    paired=$(bluetoothctl devices Paired | awk '{print $2}')
+    header "Pair new" "Pick a device to pair, trust and connect"
+    bluetoothctl devices | while read -r _ mac nm; do
+        grep -qF "$mac" <<<"$paired" && continue
+        [[ "$nm" == ${mac//:/-} ]] && continue        # unnamed advertisements
+        row "+  $nm  ·  $mac" bluetooth "pair:$mac"; n=1
+    done
+    row "‹  Back" - back
+}
+
+bt_handle() {
+    case "$ROFI_INFO" in
+        scan)     bt_scan_list ;;
+        back)     bt_list ;;
+        pair:*)   detach pair "${ROFI_INFO#pair:}" ;;
+        ??:*)     detach bt-toggle "$ROFI_INFO" ;;
+    esac
+}
+
+# ---------- audio ----------
+# prints: id|default(0/1)|name|volume%|muted(0/1)
+sinks() {
+    wpctl status | awk '
+        /Sinks:/ {s=1; next}
+        /Sink endpoints:|Sources:/ {s=0}
+        s && match($0, /[0-9]+\. /) {
+            d = ($0 ~ /\*/) ? 1 : 0
+            id = substr($0, RSTART, RLENGTH-2)
+            rest = substr($0, RSTART+RLENGTH)
+            name = rest; sub(/ *\[vol:.*/, "", name)
+            vol = ""; if (match(rest, /vol: [0-9.]+/)) vol = int(substr(rest, RSTART+5, RLENGTH-5)*100 + 0.5)
+            muted = (rest ~ /MUTED/) ? 1 : 0
+            print id "|" d "|" name "|" vol "|" muted
+        }'
+}
+
+audio_list() {
+    header Audio "Enter: use as default output  ·  Tab: next mode"
+    local id d nm vol muted mark line mac
+    sinks | while IFS='|' read -r id d nm vol muted; do
+        mark="○"; [[ $d == 1 ]] && mark="●"
+        line="$mark  $nm"
+        [[ -n $vol ]] && line+="  ·  ${vol}%"
+        [[ $muted == 1 ]] && line+="  ·  muted"
+        row "$line" audio-speakers "sink:$id"
+    done
+    # paired, audio-capable, not connected right now
+    for mac in ${(f)"$(bluetoothctl devices Paired | awk '{print $2}')"}; do
+        bt_connected "$mac" && continue
+        bluetoothctl info "$mac" | grep -q 'Audio Sink' || continue
+        row "○  $(bt_name "$mac")  ·  Bluetooth, not connected (connect + use)" audio-headphones "bt:$mac"
+    done
+}
+
+audio_handle() {
+    case "$ROFI_INFO" in
+        sink:*) detach sink "${ROFI_INFO#sink:}" ;;
+        bt:*)   detach bt-connect "${ROFI_INFO#bt:}" ;;
+    esac
+}
+
+# ---------- vpn ----------
+VPN_MARK=${XDG_RUNTIME_DIR:-/tmp}/rofi-connect-vpn-connecting
+vpn_dev()  { local d; for d in /sys/class/net/tun*(N); do print -r -- ${d:t}; return 0; done; return 1; }   # instant, unlike `openvpn3 sessions-list` (~1.5s)
+vpn_up()   { vpn_dev >/dev/null; }
+vpn_busy() { [[ -f $VPN_MARK ]] && (( $(date +%s) - $(stat -c %Y "$VPN_MARK") < 180 )); }
+
+vpn_down() {
+    openvpn3 sessions-list 2>/dev/null | grep -o "$VPN_SESSIONS" | while read -r p; do
+        openvpn3 session-manage --session-path "$p" --disconnect >/dev/null 2>&1
+    done
+}
+
+vpn_list() {
+    local dev ip
+    if dev=$(vpn_dev); then
+        ip=$(ip -4 -o addr show "$dev" 2>/dev/null | awk '{print $4}' | head -1)
+        header VPN "● Connected  ·  $dev  ·  ${ip}"
+        row "Disconnect VPN" - vpn-down
+        row "Reconnect VPN"  - vpn-reconnect
+    elif vpn_busy; then
+        header VPN "◐ Connecting…  (finish the login in Chrome)"
+        row "Cancel" - vpn-down
+    else
+        header VPN "○ Disconnected"
+        row "Connect VPN" - vpn-up
+    fi
+}
+
+vpn_handle() {
+    case "$ROFI_INFO" in
+        vpn-up|vpn-down|vpn-reconnect) detach "$ROFI_INFO" ;;
+    esac
+}
+
+vpn_start() {
+    notify "VPN: connecting…" network-vpn "Finish the login in the Chrome tab"
+    touch "$VPN_MARK"
+    timeout 180 openvpn3 session-start --config "$VPN_CONFIG" >/dev/null 2>&1 &
+    local i
+    for i in {1..90}; do
+        vpn_up && { rm -f "$VPN_MARK"; notify "VPN connected" network-vpn; return 0; }
+        sleep 2
+    done
+    rm -f "$VPN_MARK"
+    notify "VPN: did not connect in time" dialog-error
+    return 1
+}
+
+# ---------- background actions ----------
+refresh_bar() { pkill -RTMIN+13 -x i3blocks 2>/dev/null; }   # vpn block has signal=13
+
+act() {
+    case "$1" in
+        bt-toggle)     if bt_connected "$2"; then
+                           bluetoothctl disconnect "$2" >/dev/null 2>&1; notify "$(bt_name "$2") disconnected" bluetooth
+                       else bt_connect "$2"; fi ;;
+        bt-connect)    bt_connect "$2" ;;
+        pair)          bluetoothctl pair "$2" >/dev/null 2>&1 && bluetoothctl trust "$2" >/dev/null 2>&1 \
+                           && bt_connect "$2" || notify "Pairing failed" dialog-error "Put the device in pairing mode and retry" ;;
+        sink)          wpctl set-default "$2" && notify "Default output changed" audio-speakers "$(sinks | awk -F'|' -v i="$2" '$1==i{print $3}')" ;;
+        vpn-up)        refresh_bar; vpn_start; refresh_bar ;;
+        vpn-down)      rm -f "$VPN_MARK"; vpn_down; notify "VPN disconnected" network-vpn-disconnected; refresh_bar ;;
+        vpn-reconnect) vpn_down; refresh_bar; sleep 1; vpn_start; refresh_bar ;;
+    esac
+}
+
+# ---------- dispatch ----------
+if [[ $1 == __act ]]; then
+    shift; act "$@"; exit
+fi
+
+if [[ -n $ROFI_RETV && $1 == (bluetooth|audio|vpn) ]]; then      # called by rofi
+    mode=$1
+    if [[ -z $2 ]]; then
+        ${${mode/bluetooth/bt}}_list
+    else
+        ${${mode/bluetooth/bt}}_handle
+    fi
+    exit
+fi
+
+# user launch: open rofi, optionally in a given mode
+start=${1:-bluetooth}
+[[ $start == (bluetooth|audio|vpn) ]] || { print -u2 "usage: ${0:t} [bluetooth|audio|vpn]"; exit 2; }
+exec rofi -show "$start" -sidebar-mode -i \
+    -modi "bluetooth:$self bluetooth,audio:$self audio,vpn:$self vpn" \
+    -theme-str 'mainbox { children: [ mode-switcher, inputbar, message, listview ]; } button { text-color: #b0bec5; } button selected { text-color: #fafbfc; }' \
+    -kb-element-next "" -kb-element-prev "" \
+    -kb-mode-next "Tab,Control+Tab,Shift+Right" \
+    -kb-mode-previous "ISO_Left_Tab,Control+ISO_Left_Tab,Shift+Left"

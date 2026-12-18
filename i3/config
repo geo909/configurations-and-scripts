@@ -126,6 +126,9 @@ bindsym Print exec flameshot gui
 
 # run the SQL in the clipboard on BigQuery and open results in Chrome
 bindcode $mod+Ctrl+$q exec --no-startup-id bqclip
+
+# connect menu: bluetooth / audio output / vpn (Tab switches mode)
+bindcode $mod+$c exec --no-startup-id rofi-connect
 #bindsym Print exec --no-startup-id i3-scrot
 #bindsym Print exec --no-startup-id i3-scrot
 #bindsym $mod+Print --release exec --no-startup-id i3-scrot -w
