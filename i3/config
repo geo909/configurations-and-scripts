@@ -218,6 +218,21 @@ set $ws8 8
 set $ws9 9
 set $ws0 10
 
+# Pin workspaces to monitors: 1-6 on the left, 7-10 on the right. Matched by number,
+# so renamed workspaces (e.g. "4:code") follow. i3 moves them back when a monitor
+# reappears after a blip. Outputs that are absent are ignored (workspaces then fall
+# back to the remaining screen). Output names come from `xrandr`.
+workspace 1 output DisplayPort-1
+workspace 2 output DisplayPort-1
+workspace 3 output DisplayPort-1
+workspace 4 output DisplayPort-1
+workspace 5 output DisplayPort-1
+workspace 6 output DisplayPort-1
+workspace 7 output HDMI-A-0
+workspace 8 output HDMI-A-0
+workspace 9 output HDMI-A-0
+workspace 10 output HDMI-A-0
+
 # switch to workspace
 bindsym $mod+1 workspace number $ws1
 bindsym $mod+2 workspace number $ws2
