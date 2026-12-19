@@ -1,0 +1,43 @@
+#!/usr/bin/env bash
+# Run the SQL in the clipboard on BigQuery and open the results in Chrome.
+# Bound to $mod+Shift+b in the i3 config.
+#
+# Optional env vars:
+#   BQCLIP_PROJECT   (default: bigquery-338208)
+#   BQCLIP_LOCATION  (default: EU)
+#   BQCLIP_AUTHUSER  Google account index in Chrome (e.g. 1), if the link opens under the wrong account
+
+set -euo pipefail
+
+PROJECT="${BQCLIP_PROJECT:-bigquery-338208}"
+LOCATION="${BQCLIP_LOCATION:-EU}"
+
+notify() { notify-send -a bqclip "$@"; }
+
+sql="$(xclip -o -selection clipboard 2>/dev/null || true)"
+if [[ -z "${sql//[[:space:]]/}" ]]; then
+    notify "bqclip" "Clipboard is empty"
+    exit 1
+fi
+
+notify "bqclip" "Submitting query to BigQuery..."
+
+status=0
+out="$(bq --project_id="$PROJECT" --location="$LOCATION" \
+        query --nouse_legacy_sql --nosync "$sql" 2>&1)" || status=$?
+
+# A job id is present both on success and when BigQuery rejects the job
+# (e.g. syntax error); in both cases open it so the console shows the result or error.
+job_id="$(printf '%s' "$out" | grep -o 'bqjob_[A-Za-z0-9_]*' | head -n1 || true)"
+if [[ -z "$job_id" ]]; then
+    notify -u critical "bqclip: bq failed" "$(printf '%s' "$out" | head -c 300)"
+    exit 1
+fi
+if (( status != 0 )); then
+    notify -u critical "bqclip: query failed, opening job" "$(printf '%s' "$out" | head -c 300)"
+fi
+
+url="https://console.cloud.google.com/bigquery?project=${PROJECT}&j=bq:${LOCATION}:${job_id}&page=queryresults"
+[[ -n "${BQCLIP_AUTHUSER:-}" ]] && url="${url}&authuser=${BQCLIP_AUTHUSER}"
+
+xdg-open "$url" >/dev/null 2>&1 &

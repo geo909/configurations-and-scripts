@@ -26,6 +26,11 @@ interval=60
 command=~/.config/i3/i3blocks/scripts/keyboard.sh
 interval=1
 
+[swap]
+command=~/.config/i3/i3blocks/scripts/swap.sh
+interval=10
+signal=14
+
 [vpn]
 command=~/.config/i3/i3blocks/scripts/vpn.sh
 interval=10

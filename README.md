@@ -19,6 +19,17 @@ Symlink the `vifm` directory to `$HOME/.config/vifm`
 
 *Prerequisites:* Install `volume-icon-alsa`, `fbxkb` and any other thing that is being autostarted in the bottom of the config file.
 
+### Session save/restore (i3-restore + Chrome windows per workspace)
+
+Restores layouts, terminals (xfce4-terminal), vim/ssh sessions and browsers after a login or reboot. Pieces:
+
+1. Install [i3-restore](https://github.com/jdholtz/i3-restore) (not part of this repo):
+   `git clone https://github.com/jdholtz/i3-restore ~/git/i3-restore && cd ~/git/i3-restore && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt`
+   Needs `jq`, `xdotool`, `libanyevent-i3-perl`.
+2. Create `~/git/i3-restore/config.json` (not tracked): `terminals` = `Xfce4-terminal`/`xfce4-terminal`, `web_browsers` = `/opt/google/chrome/chrome` and `firefox`. Browsers are matched as a *substring of the real process command*, so `google-chrome` would not match; check with `ps`.
+3. `scripts/i3-session` wraps it: `start` (restore once, then save every 10 min; run from i3 `exec`), `save`, `restore`. State goes to `~/.local/share/i3-restore` via `i3_PATH` (default `~/.config/i3` is this repo through the symlink, so don't use it). `$mod+e` then `p` saves now; logout/reboot/shutdown from that menu save first.
+4. i3-restore starts the browser once and lets Chrome restore its own windows, so all of them land on one workspace. `scripts/chrome-workspaces` fixes that: `save` records workspace per Chrome window keyed by the active tab's title, `restore` moves the restored windows back (`--dry-run` to preview). Needs Chrome set to "Continue where you left off". Limits: only the workspace is restored (not splits), and windows with identical or changed titles are matched best-effort.
+
 ### Keeping the keyboard layout (i3 + xfce, no root)
 
 **Problem:** the layout set with `setxkbmap` (in `~/.xprofile`) is lost when a dock, USB hub or wireless receiver is replugged. X falls back to the system default in `/etc/default/keyboard`, which is plain `us`.

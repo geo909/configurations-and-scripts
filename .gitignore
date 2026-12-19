@@ -3,3 +3,16 @@
 
 # Dropbox garbage
 *conflicted\ copy*
+
+# Python bytecode
+__pycache__/
+
+# Stray ImageMagick screenshots from running a Python script with `sh` (import lines call `import`)
+/i3/scripts/argparse
+/i3/scripts/difflib
+/i3/scripts/json
+/i3/scripts/os
+/i3/scripts/re
+/i3/scripts/subprocess
+/i3/scripts/sys
+/i3/scripts/time

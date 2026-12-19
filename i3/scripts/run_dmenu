@@ -1,7 +1,15 @@
-#!/bin/bash
+#!/bin/sh
+# Program launcher for $mod+d. Prefers rofi (apps + commands in one list, most-used first);
+# falls back to dmenu on machines without rofi. Delete this wrapper and bind rofi
+# directly in the i3 config once rofi is installed everywhere.
 
-if lsb_release -a | grep -q Manjaro
-    then exec dmenu_recency
+if command -v rofi >/dev/null 2>&1; then
+    # combi = drun (desktop apps) + run (any command on $PATH) in one list. History (kept
+    # in ~/.cache) puts recently/frequently launched entries on top when the filter is empty.
+    exec rofi -show combi -modi combi -combi-modes drun,run -combi-display-format "{text}" \
+        -i -show-icons -sort -sorting-method fzf -max-history-size 100
+elif command -v dmenu_recency >/dev/null 2>&1; then
+    exec dmenu_recency       # Manjaro
 else
     exec dmenu_run
 fi

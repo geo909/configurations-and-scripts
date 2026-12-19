@@ -1,0 +1,75 @@
+#!/usr/bin/env zsh
+# rofi tree of i3: displays > workspaces > windows, type to filter.
+#   Enter      focus the display / switch to the workspace / focus the window
+#   Alt+Enter  close the selected window
+#
+# Usage: rofi-windows [--dump]     (--dump prints the rows and their i3 commands, no rofi)
+
+ws_json=$(i3-msg -t get_workspaces)
+
+# one line per row: <kind>\t<i3 command>\t<pango label>\t<focused 0|1>
+rows=$(i3-msg -t get_tree | jq -r --argjson wss "$ws_json" '
+  def esc: tostring | gsub("[\t\n]"; " ") | gsub("&"; "&amp;") | gsub("<"; "&lt;") | gsub(">"; "&gt;");
+  def wins: (.nodes[]?, .floating_nodes[]?) | if .window != null then . else wins end;
+  def trunc($n): if length > $n then .[0:$n-1] + "…" else . end;
+  def winrow:
+    (.window_properties.class // "?") as $c
+    | (.name // "" | trunc(90)) as $t
+    | ["window", "[con_id=\(.id)] focus",
+       ("        " + (if .urgent then "<span foreground=\"#e5534b\">!</span> " else "" end)
+        + "<span foreground=\"#8b949e\">\($c | esc)</span>  \($t | esc)"
+        + (if .floating == "user_on" or .floating == "auto_on" then "  <span foreground=\"#8b949e\">[float]</span>" else "" end)),
+       (if .focused then 1 else 0 end)];
+  def wsrow($name):
+    ($wss | map(select(.name == $name)) | first // {}) as $w
+    | ["workspace", "workspace \"\($name | gsub("\""; "\\\""))\"",
+       ("    <b>\($name | esc)</b>"
+        + (if $w.focused then "  <span foreground=\"#3fb950\">● focused</span>"
+           elif $w.visible then "  <span foreground=\"#8b949e\">● visible</span>" else "" end)),
+       0];
+  .nodes[] as $out
+  | if $out.name == "__i3" then
+      # scratchpad windows
+      ([$out | .nodes[] | select(.name == "content") | .nodes[] | select(.name == "__i3_scratch") | wins] ) as $sw
+      | if ($sw | length) > 0 then
+          (["workspace", "scratchpad show", "    <b>scratchpad</b>", 0] | @tsv),
+          ($sw[] | winrow | @tsv)
+        else empty end
+    else
+      (["output", "focus output \($out.name)", "<b><span foreground=\"#58a6ff\">\($out.name | esc)</span></b>", 0] | @tsv),
+      ($out | .nodes[] | select(.name == "content") | .nodes[]
+        | . as $ws
+        | (($ws | [wins]) as $w
+           | if ($w | length) > 0 or ($wss | map(select(.name == $ws.name and .visible)) | length) > 0
+             then ((wsrow($ws.name) | @tsv), ($w[] | winrow | @tsv))
+             else empty end))
+    end')
+
+[[ -z $rows ]] && exit 0
+
+typeset -a cmds labels
+sel=0 i=0
+while IFS=$'\t' read -r kind cmd label focused; do
+    cmds+=("$kind"$'\t'"$cmd")
+    labels+=("$label")
+    (( i++ ))
+    [[ $kind == window && $focused == 1 ]] && sel=$(( i - 1 ))
+done <<< "$rows"
+
+if [[ $1 == --dump ]]; then
+    for (( i = 1; i <= ${#labels}; i++ )); do print -r -- "${labels[i]}   =>   ${cmds[i]//$'\t'/ : }"; done
+    exit 0
+fi
+
+out=$(print -rl -- "${labels[@]}" | rofi -dmenu -i -markup-rows -p windows -format i \
+        -selected-row $sel -kb-custom-1 'Alt+Return' -mesg 'Enter: go   Alt+Enter: close window')
+rc=$?
+[[ $rc -eq 1 || -z $out ]] && exit 0
+entry=${cmds[out + 1]}
+kind=${entry%%$'\t'*} cmd=${entry#*$'\t'}
+
+if [[ $rc -eq 10 ]]; then                 # Alt+Enter
+    [[ $kind == window ]] && i3-msg "${cmd/ focus/ kill}" >/dev/null
+else
+    i3-msg "$cmd" >/dev/null
+fi

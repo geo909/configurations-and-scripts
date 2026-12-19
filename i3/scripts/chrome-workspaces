@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Remember which i3 workspace each Chrome window is on, and put them back.
+
+i3-restore launches the browser once and lets Chrome restore its own windows, so every
+window lands wherever the focus is. This script covers that gap, in the spirit of
+firefox-i3-workspaces but without an extension: it identifies a Chrome window by the
+title of its active tab (which Chrome restores) and moves it to the saved workspace.
+
+  chrome-workspaces save              # write the window -> workspace map
+  chrome-workspaces restore [--dry-run] [--timeout SECONDS]
+
+State: $i3_PATH/chrome_windows.json (default ~/.local/share/i3-restore).
+Limits: windows whose active-tab title changed or is shared (e.g. several "New Tab")
+are matched best-effort. Only the workspace is restored, not the split layout.
+"""
+import argparse
+import difflib
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+CLASSES = {"Google-chrome"}  # normal windows; PWAs/app windows use other classes
+STATE = Path(os.environ.get("i3_PATH", Path.home() / ".local/share/i3-restore")) / "chrome_windows.json"
+SUFFIX = re.compile(r"\s+-\s+(Google Chrome|Chromium)( \(.*\))?$")
+BADGE = re.compile(r"^\(\d+\)\s+")  # unread counters: "(3) Inbox"
+GENERIC = {"", "new tab", "untitled"}
+
+
+def norm(title):
+    return BADGE.sub("", SUFFIX.sub("", title or "")).strip().lower()
+
+
+def chrome_windows():
+    """Return [{id, title, workspace, floating, order}] for every Chrome window."""
+    try:
+        tree = json.loads(subprocess.check_output(["i3-msg", "-t", "get_tree"]))
+    except (subprocess.CalledProcessError, ValueError):  # i3 restarting mid-restore
+        return []
+    found = []
+
+    def walk(node, ws):
+        if node.get("type") == "workspace" and not node.get("name", "").startswith("__"):
+            ws = node["name"]
+        props = node.get("window_properties") or {}
+        if node.get("window") and props.get("class") in CLASSES and ws:
+            found.append({"id": node["id"], "xid": node["window"], "title": node.get("name", ""),
+                          "workspace": ws, "floating": node.get("floating", "").endswith("_on")})
+        for child in node.get("nodes", []) + node.get("floating_nodes", []):
+            walk(child, ws)
+
+    walk(tree, None)
+    for i, w in enumerate(found):
+        w["order"] = i
+    return found
+
+
+def save(_args):
+    wins = chrome_windows()
+    if not wins:  # never clobber a good map with an empty one (e.g. right after login)
+        print("no Chrome windows, keeping the previous map")
+        return 0
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    tmp = STATE.with_suffix(".tmp")
+    tmp.write_text(json.dumps([{k: w[k] for k in ("title", "workspace", "floating", "order")} for w in wins],
+                              indent=1))
+    tmp.replace(STATE)
+    print(f"saved {len(wins)} Chrome windows")
+    return 0
+
+
+def match(saved, live):
+    """Pair saved entries with live windows: exact normalised title, then fuzzy, then generic by order."""
+    pairs, saved, live = [], list(saved), list(live)
+    for exact in (True, False):
+        for s in list(saved):
+            key = norm(s["title"])
+            if key in GENERIC:
+                continue
+            best, score = None, 0.0
+            for w in live:
+                r = 1.0 if norm(w["title"]) == key else (0 if exact else
+                    difflib.SequenceMatcher(None, key, norm(w["title"])).ratio())
+                if r > score:
+                    best, score = w, r
+            if best and score >= (1.0 if exact else 0.75):
+                pairs.append((s, best))
+                saved.remove(s)
+                live.remove(best)
+    # whatever is left with a generic title: pair in saved order
+    for s, w in zip(sorted(saved, key=lambda x: x["order"]), sorted(live, key=lambda x: x["order"])):
+        if norm(s["title"]) in GENERIC and norm(w["title"]) in GENERIC:
+            pairs.append((s, w))
+    return pairs
+
+
+def restore(args):
+    if not STATE.exists():
+        print("no saved map, nothing to do")
+        return 0
+    saved = json.loads(STATE.read_text())
+    moved, deadline, stable, last = set(), time.time() + args.timeout, 0, -1
+    while time.time() < deadline:
+        live = [w for w in chrome_windows() if w["id"] not in moved]
+        for s, w in match([s for s in saved if not s.get("_done")], live):
+            if w["workspace"] != s["workspace"]:
+                cmd = f'[con_id={w["id"]}] move to workspace "{s["workspace"]}"'
+                print(("would run: " if args.dry_run else "") + cmd + f'   ({w["title"][:50]})')
+                if not args.dry_run:
+                    subprocess.run(["i3-msg", cmd], stdout=subprocess.DEVNULL)
+            moved.add(w["id"])
+            s["_done"] = True
+        if all(s.get("_done") for s in saved):
+            break
+        total = len(moved) + len(live)
+        stable = stable + 1 if total == last else 0  # window count stopped growing
+        last = total
+        if stable >= 6 and total >= len(saved):  # ~18s of calm and enough windows
+            break
+        time.sleep(3)
+    left = sum(1 for s in saved if not s.get("_done"))
+    print(f"placed {len(moved)} windows, {left} saved windows had no match")
+    return 0
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("save").set_defaults(fn=save)
+    r = sub.add_parser("restore")
+    r.add_argument("--dry-run", action="store_true")
+    r.add_argument("--timeout", type=int, default=90)
+    r.set_defaults(fn=restore)
+    args = p.parse_args()
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

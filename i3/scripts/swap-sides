@@ -1,0 +1,92 @@
+#!/usr/bin/env -S python3 -I
+"""Flip workspace groups 1-6 / 7-10 between the two outer monitors.
+
+The i3 config pins 1-6 to the *primary* output and 7-10 to *nonprimary*; this moves the
+workspaces at runtime only (the pins and X's primary output are left alone, since
+xfsettingsd resets a changed primary). A monitor blip or login therefore returns to
+the default layout. State is read from i3 itself (where 1-6 are right now), so nothing
+is stored. Works with any output names: the two outermost active monitors are used.
+Usage: swap-sides [--dry-run]
+"""
+import json
+import subprocess
+import sys
+
+DRY = "--dry-run" in sys.argv
+GROUP_A = range(1, 7)    # default: primary monitor
+GROUP_B = range(7, 11)   # default: the other monitor
+
+
+def msg(*args):
+    out = subprocess.run(["i3-msg", *args], capture_output=True, text=True, check=True)
+    return out.stdout
+
+
+def notify(text):
+    subprocess.run(["notify-send", "swap-sides", text])
+
+
+def workspaces():
+    return json.loads(msg("-t", "get_workspaces"))
+
+
+def quote(name):
+    return '"' + name.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+
+def run(cmd):
+    if DRY:
+        print(cmd)
+    else:
+        msg(cmd)
+
+
+outs = [o for o in json.loads(msg("-t", "get_outputs")) if o["active"] and o["name"] != "xroot-0"]
+outs.sort(key=lambda o: o["rect"]["x"])
+if len(outs) < 2:
+    notify("need two active monitors")
+    sys.exit(1)
+left, right = outs[0]["name"], outs[-1]["name"]
+
+ws = workspaces()
+group_a = [w for w in ws if w["num"] in GROUP_A]
+group_b = [w for w in ws if w["num"] in GROUP_B]
+pair = [left, right]
+
+
+def other(name):
+    return right if name == left else left
+
+
+if group_a:
+    a_target = other(group_a[0]["output"])             # 1-6 go to the other monitor
+elif group_b:
+    a_target = group_b[0]["output"] if group_b[0]["output"] in pair else left  # 1-6 take 7-10's place
+else:
+    notify("no workspaces 1-10 to move")
+    sys.exit(0)
+b_target = other(a_target)
+
+visible = [w["name"] for w in ws if w["visible"] and not w["focused"]]
+focused = next((w["name"] for w in ws if w["focused"]), None)
+
+for w in group_a + group_b:
+    target = a_target if w["num"] in GROUP_A else b_target
+    if w["output"] == target:
+        continue
+    # `workspace X` on the already-focused one would trigger back_and_forth, so skip it.
+    # Focus changes with every move, so ask i3 now instead of trusting the start state.
+    on_it = DRY and w["focused"] or not DRY and any(
+        c["name"] == w["name"] and c["focused"] for c in workspaces())
+    prefix = "" if on_it else f"workspace {quote(w['name'])}; "
+    run(f"{prefix}move workspace to output {target}")
+
+# restore what each monitor was showing, ending on the originally focused workspace
+for name in visible + ([focused] if focused else []):
+    if DRY:
+        print(f"workspace {quote(name)}")
+    elif not any(w["name"] == name and w["focused"] for w in workspaces()):
+        msg(f"workspace {quote(name)}")
+
+if not DRY:
+    subprocess.run(["pkill", "-RTMIN+14", "i3blocks"])  # refresh the bar indicator

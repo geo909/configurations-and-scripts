@@ -1,12 +1,19 @@
 # i3 config file (v4)
 # Please see http://i3wm.org/docs/userguide.html for a complete reference!
-#
-# Autostart apps
+# Last updated: 2026-12-19
+
+##############################################################################
+##  VARIABLES
+##############################################################################
+
+# Mod keys (Mod1=<Alt>, Mod4=<Super>)
+set $mod Mod4
+set $alt Mod1
 
 set $browser google-chrome
 set $secondarybrowser firefox
 
-#for bindcodes
+# Letter keycodes for bindcode (layout-independent, so binds work in any keyboard layout)
 set $a 38
 set $b 56
 set $c 54
@@ -33,60 +40,34 @@ set $w 25
 set $x 53
 set $y 29
 set $z 52
- 
-set $0 19
-set $1 10
-set $2 11
-set $3 12
-set $4 13
-set $5 14
-set $6 15
-set $7 16
-set $8 17
-set $9 18
 
-set $lshift 50
-set $rshift 62
+##############################################################################
+##  APPEARANCE
+##############################################################################
 
-# My scripts
-bindcode $mod+$n exec sh ~/.config/i3/scripts/rename.sh
-
-# Set mod key (Mod1=<Alt>, Mod4=<Super>)
-set $mod Mod4
-set $alt Mod1
-
-# Move workspace to monitor on the right
-#
-bindcode $mod + $m move workspace to output right
-bindcode $mod+Shift+$m move workspace to output up
-bindcode $alt + ctrl + $v exec diodon
-
-# set default desktop layout (default is tiling)
-# workspace_layout tabbed <stacking|tabbed>
-#
-
-# Configure border style <normal|1pixel|pixel xx|none|pixel>
+# Borders: 2px on tiled windows, normal title bar on floating ones
 for_window [class="^.*"] border pixel 2
-default_border pixel 1
 default_floating_border normal
-
-# Hide borders
 hide_edge_borders none
-
-# change borders
-#bindcode $mod+$u border none
-#bindcode $mod+$y border pixel 1
-#bindcode $mod+$n border normal
 
 # Font for window titles. Will also be used by the bar unless a different font
 # is used in the bar {} block below.
-#font xft:URWGothic-Book 10
 font pango:monospace 9
 
-# Use Mouse+$mod to drag floating windows
-floating_modifier $mod
+# Window colours
+client.background       #2B2C2B
 
-# start a terminal #bindsym $mod+Return exec terminal
+# class                 border  backgr. text    indicator
+client.focused          #f0544c #f0544c #ffffff #005f5f 
+client.focused_inactive #333333 #5f676a #ffffff #484e50
+client.unfocused        #333333 #222222 #888888 #292d2e
+client.urgent           #2f343a #900000 #ffffff #900000
+
+##############################################################################
+##  LAUNCHERS AND APPS
+##############################################################################
+
+# start a terminal
 bindsym $mod+Return exec i3-sensible-terminal
 
 # kill focused window
@@ -95,32 +76,12 @@ bindcode $mod+$q kill
 # start program launcher
 bindcode $mod+$d exec --no-startup-id ~/.config/i3/scripts/run_dmenu
 
-# launch categorized menu
+# launch categorized menu (Manjaro only; no-op elsewhere)
 bindcode $mod+$z exec --no-startup-id morc_menu
 
-################################################################################################
-## sound-section - do not edit if you wish to automatically upgrade alsa -> pulseaudio later! ##
-################################################################################################
-
-#bindcode $mod+ctrl+$m exec terminal -e 'alsamixer'
-#exec --no-startup-id pulseaudio
-#exec --no-startup-id pa-applet
-#bindsym $mod+ctrl+m exec pavucontrol
-
-################################################################################################
-
-# screen brightness controls
-# bindsym XF86MonBrightnessUp exec "xbacklight -inc 10; notify-send 'brightness up'"
-# bindsym XF86MonBrightnessDown exec "xbacklight -dec 10; notify-send 'brightness down'"
-
-bindcode $mod+Ctrl+$b exec terminal -e 'bmenu'
 bindcode $mod+$a exec $browser
 bindcode $mod+Shift+$a exec $secondarybrowser
-bindsym $mod+$u exec thunar
-#bindsym $mod+Shift+F3 exec pcmanfm_pkexec
-bindsym $mod+F5 exec terminal -e 'mocp'
-#bindcode $mod+$t exec --no-startup-id pkill compton
-bindcode $mod+Ctrl+$t exec --no-startup-id compton -b
+bindcode $mod+$u exec thunar
 bindcode $mod+Shift+$d --release exec "killall dunst; exec notify-send 'restart dunst'"
 bindsym Print exec flameshot gui
 
@@ -129,14 +90,15 @@ bindcode $mod+Ctrl+$q exec --no-startup-id bqclip
 
 # connect menu: bluetooth / audio output / vpn (Tab switches mode)
 bindcode $mod+$c exec --no-startup-id rofi-connect
-#bindsym Print exec --no-startup-id i3-scrot
-#bindsym Print exec --no-startup-id i3-scrot
-#bindsym $mod+Print --release exec --no-startup-id i3-scrot -w
-#bindsym $mod+Shift+Print --release exec --no-startup-id i3-scrot -s
-#bindsym $mod+Shift+h exec xdg-open /usr/share/doc/manjaro/i3_help.pdf
+bindcode $mod+$i exec --no-startup-id rofi-windows
 bindcode $mod+Ctrl+$x --release exec --no-startup-id xkill
 
-# focus_follows_mouse no
+# clipboard manager
+bindcode $alt + ctrl + $v exec diodon
+
+##############################################################################
+##  FOCUS AND MOVE
+##############################################################################
 
 # change focus
 bindcode $mod+$h focus left
@@ -144,7 +106,7 @@ bindcode $mod+$j focus down
 bindcode $mod+$k focus up
 bindcode $mod+$l focus right
 
-# alternatively, you can use the cursor keys:
+# ...or with the arrow keys
 bindsym $mod+Left focus left
 bindsym $mod+Down focus down
 bindsym $mod+Up focus up
@@ -156,16 +118,21 @@ bindcode $mod+Shift+$j move down
 bindcode $mod+Shift+$k move up
 bindcode $mod+Shift+$l move right
 
-# alternatively, you can use the cursor keys:
+# ...or with the arrow keys
 bindsym $mod+Shift+Left move left
 bindsym $mod+Shift+Down move down
 bindsym $mod+Shift+Up move up
 bindsym $mod+Shift+Right move right
 
-# workspace back and forth (with/without active container)
-workspace_auto_back_and_forth yes
-bindcode $mod+$b workspace back_and_forth
-bindcode $mod+Shift+$b move container to workspace back_and_forth; workspace back_and_forth
+# focus the parent container
+bindcode $mod+$p focus parent
+
+##############################################################################
+##  LAYOUT
+##############################################################################
+
+# Use Mouse+$mod to drag floating windows
+floating_modifier $mod
 
 # split orientation
 bindcode $mod+$y split h;exec notify-send 'tile horizontally'
@@ -179,8 +146,6 @@ bindcode $mod+$f fullscreen toggle
 bindcode $mod+Shift+$s layout stacking
 bindcode $mod+$s split v; layout stacking
 bindcode $mod+$w layout tabbed
-# bindcode $mod+$e layout toggle split
-## First vertical then stacking
 
 # toggle tiling / floating
 bindsym $mod+Shift+space floating toggle
@@ -189,12 +154,6 @@ bindcode $mod+$t floating toggle
 # change focus between tiling / floating windows
 bindsym $mod+space focus mode_toggle
 
-# toggle sticky
-#bindsym $mod+Shift+s sticky toggle
-
-# focus the parent container
-bindcode $mod+$p focus parent
-
 # move the currently focused window to the scratchpad
 bindsym $mod+Shift+minus move scratchpad
 
@@ -202,14 +161,27 @@ bindsym $mod+Shift+minus move scratchpad
 # If there are multiple scratchpad windows, this command cycles through them.
 bindsym $mod+minus scratchpad show
 
+##############################################################################
+##  WORKSPACES
+##############################################################################
+
+# workspace back and forth (with/without active container)
+workspace_auto_back_and_forth yes
+bindcode $mod+$b workspace back_and_forth
+bindcode $mod+Shift+$b move container to workspace back_and_forth; workspace back_and_forth
+
+# Move workspace to the monitor on the right / up
+bindcode $mod + $m move workspace to output right
+bindcode $mod+Shift+$m move workspace to output up
+
+# rename the current workspace (keeps its number)
+bindcode $mod+$n exec sh ~/.config/i3/scripts/rename.sh
+
 #navigate workspaces next / previous
 bindsym $mod+Ctrl+Right workspace next
 bindsym $mod+Ctrl+Left workspace prev
 
-# Workspace names
-# to display names or symbols instead of plain workspace numbers you can use
-# something like: set $ws1 1:mail
-#                 set $ws2 2:
+# Workspace names: plain numbers (rename on the fly with the rename binding)
 set $ws1 1
 set $ws2 2
 set $ws3 3
@@ -220,21 +192,25 @@ set $ws7 7
 set $ws8 8
 set $ws9 9
 set $ws0 10
+# swap the 1-6 / 7-10 groups between the left and right monitor (head-position variety)
+bindcode $mod+Shift+$p exec --no-startup-id ~/.config/i3/scripts/swap-sides
 
-# Pin workspaces to monitors: 1-6 on the left, 7-10 on the right. Matched by number,
-# so renamed workspaces (e.g. "4:code") follow. i3 moves them back when a monitor
-# reappears after a blip. Outputs that are absent are ignored (workspaces then fall
-# back to the remaining screen). Output names come from `xrandr`.
-workspace 1 output DisplayPort-1
-workspace 2 output DisplayPort-1
-workspace 3 output DisplayPort-1
-workspace 4 output DisplayPort-1
-workspace 5 output DisplayPort-1
-workspace 6 output DisplayPort-1
-workspace 7 output HDMI-A-0
-workspace 8 output HDMI-A-0
-workspace 9 output HDMI-A-0
-workspace 10 output HDMI-A-0
+
+# Pin workspaces to monitors: 1-6 on the primary monitor, 7-10 on the other one. No
+# hardcoded output names, so it works at home, at the office and on the laptop alone:
+# with a single screen the "nonprimary" pins match nothing and are ignored (everything
+# lands on that screen). Matched by number, so renamed workspaces (e.g. "4:code") follow.
+# Keep the LEFT monitor primary: `xrandr --output <name> --primary`.
+workspace 1 output primary
+workspace 2 output primary
+workspace 3 output primary
+workspace 4 output primary
+workspace 5 output primary
+workspace 6 output primary
+workspace 7 output nonprimary
+workspace 8 output nonprimary
+workspace 9 output nonprimary
+workspace 10 output nonprimary
 
 # switch to workspace
 bindsym $mod+1 workspace number $ws1
@@ -248,7 +224,7 @@ bindsym $mod+8 workspace number $ws8
 bindsym $mod+9 workspace number $ws9
 bindsym $mod+0 workspace number $ws0
 
-# Move focused container to workspace
+# Move focused container to workspace (stay on current)
 bindsym $mod+Ctrl+1 move container to workspace number $ws1
 bindsym $mod+Ctrl+2 move container to workspace number $ws2
 bindsym $mod+Ctrl+3 move container to workspace number $ws3
@@ -260,7 +236,7 @@ bindsym $mod+Ctrl+8 move container to workspace number $ws8
 bindsym $mod+Ctrl+9 move container to workspace number $ws9
 bindsym $mod+Ctrl+0 move container to workspace number $ws0
 
-# Move to workspace with focused container
+# Move focused container to workspace and follow it
 bindsym $mod+Shift+1 move container to workspace number $ws1; workspace number $ws1
 bindsym $mod+Shift+2 move container to workspace number $ws2; workspace number $ws2
 bindsym $mod+Shift+3 move container to workspace number $ws3; workspace number $ws3
@@ -272,50 +248,21 @@ bindsym $mod+Shift+8 move container to workspace number $ws8; workspace number $
 bindsym $mod+Shift+9 move container to workspace number $ws9; workspace number $ws9
 bindsym $mod+Shift+0 move container to workspace number $ws0; workspace number $ws0
 
-# Open applications on specific workspaces
-# assign [class="Thunderbird"] $ws1
-# assign [class="Pale moon"] $ws2
-# assign [class="Pcmanfm"] $ws3
-# assign [class="Skype"] $ws5
+##############################################################################
+##  WINDOW RULES
+##############################################################################
 
-# Open specific applications in floating mode
-#
-#for_window [class="(?i)System-config-printer.py"] floating enable border normal
-#for_window [class="Clipgrab"] floating enable
-#for_window [class="Galculator"] floating enable border pixel 1
-#for_window [class="MEGAsync"] resize set 1 1
-#for_window [class="Manjaro Settings Manager"] floating enable border normal
-#for_window [class="Manjaro-hello"] floating enable
-#for_window [class="Mysql-workbench-bin"] floating disable
-#for_window [class="Nitrogen"] floating enable sticky enable border normal
-#for_window [class="Oblogout"] fullscreen enable
-#for_window [class="Pamac-manager"] floating enable
-#for_window [class="Pavucontrol"] floating enable
-#for_window [class="Qtconfig-qt4"] floating enable sticky enable border normal
-#for_window [class="Simple-scan"] floating enable border normal
-#for_window [class="Skype"] floating enable border normal
-#for_window [class="Timeset-gui"] floating enable border normal
-#for_window [class="Xfburn"] floating enable
-#for_window [class="calamares"] floating enable border normal
-#for_window [class="octopi"] floating enable
-#for_window [class="qt5ct"] floating enable sticky enable border normal
-#for_window [title="About Pale Moon"] floating enable
-#for_window [title="File Transfer*"] floating enable
-#for_window [title="MuseScore: Play Panel"] floating enable
-#for_window [class="(?i)virtualbox"] floating enable border normal
-#for_window [class="Lightdm-settings"] floating enable
-#for_window [class="VirtualBox Machine"] floating disable
-#for_window [class="VirtualBox Manager"] floating disable
-for_window [class="GParted"] floating enable border normal
-for_window [class="Lxappearance"] floating enable sticky enable border normal
-for_window [class="fpakman"] floating enable
+# floating / focus rules (the border rule is under Appearance)
 for_window [title="alsamixer"] floating enable border pixel 1
-for_window [title="i3_help"] floating enable sticky enable border normal
 for_window [title="Bluetooth Devices"] floating enable resize set 600 500
 for_window [class="flameshot"] floating enable
 
 # switch to workspace with urgent window automatically
 for_window [urgent=latest] focus
+
+##############################################################################
+##  I3 CONTROL AND MODES
+##############################################################################
 
 # reload the configuration file
 bindsym $mod+Shift+c reload
@@ -329,7 +276,7 @@ bindsym $mod+Shift+e exec "i3-nagbar -t warning -m 'You pressed the exit shortcu
 
 # Set shut down, restart and locking features
 bindcode $mod+$e mode "$mode_system"
-set $mode_system (l)ock, (e)xit, switch_(u)ser, (s)uspend, (h)ibernate, (r)eboot, (Shift+s)hutdown
+set $mode_system (p)ersist session, (l)ock, (e)xit, switch_(u)ser, (s)uspend, (h)ibernate, (r)eboot, (Shift+s)hutdown
 mode "$mode_system" {
     bindsym l exec sh ~/.config/i3/scripts/i3exit.sh lock, mode "default"
     bindsym s exec sh ~/.config/i3/scripts/i3exit.sh suspend, mode "default"
@@ -338,9 +285,9 @@ mode "$mode_system" {
     bindsym h exec sh ~/.config/i3/scripts/i3exit.sh hibernate, mode "default"
     bindsym r exec sh ~/.config/i3/scripts/i3exit.sh reboot, mode "default"
     bindsym Shift+s exec sh ~/.config/i3/scripts/i3exit.sh shutdown, mode "default"
+    bindsym p exec --no-startup-id ~/.config/i3/scripts/i3-session save, mode "default"
 
-
-    # exit system mode: "Enter" or "Escap~/.config/i3/scriptse"
+    # exit system mode: Enter or Escape
     bindsym Return mode "default"
     bindsym Escape mode "default"
 }
@@ -349,10 +296,10 @@ mode "$mode_system" {
 bindsym $mod+r mode "resize"
 mode "resize" {
         # These bindings trigger as soon as you enter the resize mode
-        # Pressing left will shrink the window’s width.
-        # Pressing right will grow the window’s width.
-        # Pressing up will shrink the window’s height.
-        # Pressing down will grow the window’s height.
+        # Pressing left will shrink the window's width.
+        # Pressing right will grow the window's width.
+        # Pressing up will shrink the window's height.
+        # Pressing down will grow the window's height.
         bindsym h resize shrink width 5 px or 5 ppt
         bindsym j resize grow height 5 px or 5 ppt
         bindsym k resize shrink height 5 px or 5 ppt
@@ -369,19 +316,14 @@ mode "resize" {
         bindsym Escape mode "default"
 }
 
-# Lock screen
-#bindsym $mod+9 exec --no-startup-id blurlock
+##############################################################################
+##  AUTOSTART
+##############################################################################
 
-# Autostart applications
-#
-# startup applications
-#
 exec --no-startup-id diodon
 exec --no-startup-id pasystray
 exec --no-startup-id xfce4-power-manager 
 exec --no-startup-id nm-applet
-#exec --no-startup-id fbxkb
-#exec --no-startup-id dropbox
 exec --no-startup-id flameshot
 # setxkbmap moved to ~/.xprofile (applies at X session start, not just i3)
 exec --no-startup-id blueman-applet
@@ -389,45 +331,17 @@ exec --no-startup-id redshift-gtk
 # XFCE settings daemon: re-applies the keyboard layout (xfconf channel keyboard-layout)
 # when X resets it on dock/keyboard hotplug, and shows the display-switch popup
 exec --no-startup-id xfsettingsd
-#
+# Restore the last saved session (layouts, terminals, Chrome windows per workspace),
+# then save every 10 minutes. Runs at login only, not on restart/reload. See README.
+exec --no-startup-id ~/.config/i3/scripts/i3-session start 10
 
-#exec_always --no-startup-id ff-theme-util
-#exec_always --no-startup-id fix_xcursor
-#exec_always --no-startup-id ~/.config/i3/scripts/set_wallpapers.sh
+##############################################################################
+##  BAR
+##############################################################################
 
-# Color palette used for the terminal ( ~/.Xresources file )
-# Colors are gathered based on the documentation:
-# https://i3wm.org/docs/userguide.html#xresources
-# Change the variable name at the place you want to match the color
-# of your terminal like this:
-# [example]
-# If you want your bar to have the same background color as your 
-# terminal background change the line 362 from:
-# background #14191D
-# to:
-# background $term_background
-# Same logic applied to everything else.
-set_from_resource $term_background background
-set_from_resource $term_foreground foreground
-set_from_resource $term_color0     color0
-set_from_resource $term_color1     color1
-set_from_resource $term_color2     color2
-set_from_resource $term_color3     color3
-set_from_resource $term_color4     color4
-set_from_resource $term_color5     color5
-set_from_resource $term_color6     color6
-set_from_resource $term_color7     color7
-set_from_resource $term_color8     color8
-set_from_resource $term_color9     color9
-set_from_resource $term_color10    color10
-set_from_resource $term_color11    color11
-set_from_resource $term_color12    color12
-set_from_resource $term_color13    color13
-set_from_resource $term_color14    color14
-set_from_resource $term_color15    color15
-
-# Start i3bar to display a workspace bar (plus the system information i3status if available)
+# Full bar (status blocks, clock, tray) on the primary monitor only.
 bar {
+    output primary
     status_command i3blocks
 	font pango:Exo2, FontAwesome5Free, FontAwesome5Brands, SymbolsNerdFont 11
 	position bottom
@@ -435,107 +349,13 @@ bar {
 	modifier None
 	tray_output primary
 }
-#bar {
-#	i3bar_command i3bar
-#	status_command i3status
-#	position bottom
-#	tray_output primary
-#	#tray_output eDP1
-#	#tray_output DP1
-#	bindsym button4 nop #?
-#	bindsym button5 nop #?
-#	font xft:URWGothic-Book 9
-#    # font pango:monospace 10
-#    # font FontAwesome 13
-#    	# This causes custom name to strip the workspace number:
-#	# strip_workspace_numbers yes
-#	colors {
-#	    background #222D31
-#	    statusline #F9FAF9
-#	    separator  #454947
-#
-#                           #border  backgr  text
-#        focused_workspace  #F9FAF9 #16a085 #292F34
-#        active_workspace   #595B5B #353836 #FDF6E3
-#        inactive_workspace #595B5B #222D31 #EEE8D5
-#        binding_mode       #16a085 #2C2C2C #F9FAF9
-#        urgent_workspace   #16a085 #FDF6E3 #E5201D
-#    }
-#}
 
-# hide/unhide i3status bar
-# bindsym $mod+m bar mode toggle
-
-# Theme colors
-# class                   border  backgr. text    indic.   child_border
-# client.focused          #556064 #556064 #80FFF9 #FDF6E3
-# client.focused_inactive #2F3D44 #2F3D44 #1ABC9C #454948
-# client.unfocused        #2F3D44 #2F3D44 #1ABC9C #454948
-# client.urgent           #CB4B16 #FDF6E3 #1ABC9C #268BD2
-# client.placeholder      #000000 #0c0c0c #ffffff #000000 
-
-  client.background       #2B2C2B
-
-# class                 border  backgr. text    indicator
-client.focused          #f0544c #f0544c #ffffff #005f5f 
-client.focused_inactive #333333 #5f676a #ffffff #484e50
-client.unfocused        #333333 #222222 #888888 #292d2e
-client.urgent           #2f343a #900000 #ffffff #900000
-
-
-#############################
-### settings for i3-gaps: ###
-#############################
-
-# Set inner/outer gaps
-#gaps inner 0 # 14
-#gaps outer 0 # -2 
-
-# Additionally, you can issue commands with the following syntax. This is useful to bind keys to changing the gap size.
-# gaps inner|outer current|all set|plus|minus <px>
-# gaps inner all set 10
-# gaps outer all plus 5
-
-# Smart gaps (gaps used if only more than one container on the workspace)
-# smart_gaps on
-
-# Smart borders (draw borders around container only if it is not the only container on this workspace) 
-# on|no_gaps (on=always activate and no_gaps=only activate if the gap size to the edge of the screen is 0)
-# smart_borders no_gaps  #on
-
-# Press $mod+Shift+g to enter the gap mode. Choose o or i for modifying outer/inner gaps. Press one of + / - (in-/decrement for current workspace) or 0 (remove gaps for current workspace). If you also press Shift with these keys, the change will be global for all workspaces.
-#set $mode_gaps Gaps: (o) outer, (i) inner
-#set $mode_gaps_outer Outer Gaps: +|-|0 (local), Shift + +|-|0 (global)
-#set $mode_gaps_inner Inner Gaps: +|-|0 (local), Shift + +|-|0 (global)
-#bindcode $mod+Shift+$g mode "$mode_gaps"
-#
-#mode "$mode_gaps" {
-#        bindsym o      mode "$mode_gaps_outer"
-#        bindsym i      mode "$mode_gaps_inner"
-#        bindsym Return mode "default"
-#        bindsym Escape mode "default"
-#}
-#mode "$mode_gaps_inner" {
-#        bindsym plus  gaps inner current plus 5
-#        bindsym minus gaps inner current minus 5
-#        bindsym 0     gaps inner current set 0
-#
-#        bindsym Shift+plus  gaps inner all plus 5
-#        bindsym Shift+minus gaps inner all minus 5
-#        bindsym Shift+0     gaps inner all set 0
-#
-#        bindsym Return mode "default"
-#        bindsym Escape mode "default"
-#}
-#mode "$mode_gaps_outer" {
-#        bindsym plus  gaps outer current plus 5
-#        bindsym minus gaps outer current minus 5
-#        bindsym 0     gaps outer current set 0
-#
-#        bindsym Shift+plus  gaps outer all plus 5
-#        bindsym Shift+minus gaps outer all minus 5
-#        bindsym Shift+0     gaps outer all set 0
-#
-#        bindsym Return mode "default"
-#        bindsym Escape mode "default"
-#}
+# Workspace buttons only (no status blocks, no tray) on the other monitor.
+bar {
+    output nonprimary
+	font pango:Exo2, FontAwesome5Free, FontAwesome5Brands, SymbolsNerdFont 11
+	position bottom
+	mode dock
+	modifier None
+	tray_output none
+}

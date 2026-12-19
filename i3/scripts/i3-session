@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+# Session save/restore for i3: i3-restore (layouts, terminals, vim, browsers) plus
+# chrome-workspaces (puts each Chrome window back on its workspace).
+#   i3-session start [MINUTES]   restore once, then save every MINUTES (default 10); run from i3 `exec`
+#   i3-session save              save now (bind to a key / run before logout)
+#   i3-session restore           restore only
+# State lives outside the dotfiles repo, in ~/.local/share/i3-restore.
+set -u
+I3_RESTORE_DIR="${I3_RESTORE_DIR:-$HOME/git/i3-restore}"
+export i3_PATH="${i3_PATH:-$HOME/.local/share/i3-restore}"
+export PATH="$I3_RESTORE_DIR/.venv/bin:$PATH"   # psutil for i3-save
+here="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+
+save()    { "$I3_RESTORE_DIR/i3-save" && "$here/chrome-workspaces" save; }
+restore() { "$I3_RESTORE_DIR/i3-restore" && "$here/chrome-workspaces" restore; }
+
+case "${1:-}" in
+    save)    save ;;
+    restore) restore ;;
+    start)
+        restore
+        while sleep "$(( ${2:-10} * 60 ))"; do save; done ;;
+    *) echo "usage: ${0##*/} start [MINUTES] | save | restore" >&2; exit 2 ;;
+esac
