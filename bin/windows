@@ -1,5 +1,3 @@
-# Need to symlink windowsvm.rdp to ~/applications/configurations
-
-xfreerdp $HOME/applications/configurations/windowsvm.rdp /f
-
+# Launches the Windows VM over RDP (rdp file lives in etc/)
+xfreerdp $HOME/git/configurations-and-scripts/etc/windowsvm.rdp /f
 # Could also set the flag /p:yourpassword
