@@ -101,7 +101,7 @@ Update November 11: a lot of stuff has changed to make things more lean for term
 3. `git clone https://github.com/zsh-users/zsh-autosuggestions.git ~/git/zsh/zsh-users/zsh-autosuggestions`
 4. Install `jump` by `yay -S jump` or `snap install jump`
 5. Run `~/git/zsh/ohmyzsh/tools/install.sh`
-6. Symlink `.zshrc`, `.zprofile` and `.zsh_aliases` under $HOME
+6. Symlink `.zshrc`, `.zprofile`, `.zsh_aliases` and `profile/.xprofile` (keyboard layout, i3 primary output) under $HOME
 7. Symlink the stuff under `configurations-and-scripts/systemd` under `~/.config/systemd/user` (this also includes `atop-user.service`, see the CPU spike monitor under i3; enable it separately)
 8. Run:
    ```
