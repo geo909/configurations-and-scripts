@@ -27,3 +27,5 @@ __pycache__/
 /bin/repo-secrets-sync
 /bin/code-bi
 /bin/dbtx
+/bin/windows
+/etc/windowsvm.rdp

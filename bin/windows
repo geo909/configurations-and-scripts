@@ -1,3 +1,0 @@
-# Launches the Windows VM over RDP (rdp file lives in etc/)
-xfreerdp $HOME/git/configurations-and-scripts/etc/windowsvm.rdp /f
-# Could also set the flag /p:yourpassword
