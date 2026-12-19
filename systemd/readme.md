@@ -1,1 +1,3 @@
 Add the stuff here under ~/.config/systemd/user/....
+
+Units here are symlinked into ~/.config/systemd/user/. `atop-user.service` is documented in the main README (CPU spike monitor).

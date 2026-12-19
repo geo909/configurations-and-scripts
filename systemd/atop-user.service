@@ -1,0 +1,12 @@
+[Unit]
+Description=atop per-process recorder (user, 5s interval)
+
+[Service]
+ExecStartPre=/usr/bin/find %h/.local/share/atop -name 'atop_*.raw' -mtime +3 -delete
+# 17280 samples x 5s = 24h; then restart into a new dated file
+ExecStart=/bin/sh -c 'exec /usr/bin/atop -w %h/.local/share/atop/atop_$(date +%%Y%%m%%d_%%H%%M).raw 5 17280'
+Restart=always
+Nice=10
+
+[Install]
+WantedBy=default.target

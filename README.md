@@ -50,6 +50,41 @@ Side effects of running `xfsettingsd` under i3 (kept on purpose):
 
 **Tried and rejected:** `gsd-keyboard` (GNOME settings daemon) did not apply the layout outside a GNOME session. A script that watches `xinput` hotplug events would also work, but it duplicates what `xfsettingsd` already does.
 
+### CPU spike monitor (conky + atop)
+
+A conky panel for the second monitor that helps find out what caused an occasional CPU spike. The conky shows the live view, and `atop` keeps the history so a spike can be looked up afterwards. The panel sits behind all windows (it is not part of the i3 layout), and `$mod+o` raises/lowers it on demand.
+
+**Dependencies** (need sudo once): `sudo apt install conky-all atop`. Also used, all normally present: `xdotool`, `xrandr`, `python3`, `sed`, `column` (util-linux).
+
+**Setup**
+
+1. `~/.config/i3` must point to this repo's `i3` directory (the scripts and the i3 config use that path).
+2. Symlink the recorder unit and enable it (no root needed):
+   ```
+   ln -s ~/git/configurations-and-scripts/systemd/atop-user.service ~/.config/systemd/user/
+   systemctl --user daemon-reload
+   systemctl --user enable --now atop-user.service
+   ```
+3. Reload i3 (`$mod+Shift+c`). The config starts conky at login via `scripts/cpu-conky`. Run it by hand if the panel is ever missing.
+
+**Pieces**
+
+- `systemd/atop-user.service`: runs `atop` as a normal user and records one sample every 5 s to `~/.local/share/atop/atop_YYYYMMDD_HHMM.raw`. Each file covers 24 h, and files older than 3 days are deleted at service start. It runs at `Nice=10`. The system-wide `atop` service from the package keeps recording separately at its 10-minute default (changing that needs root); this unit exists because root is not needed for it.
+- `conky/cpu.conf`: total CPU graph, per-core bars, the top 5 processes right now (conky lists each pid separately, so a program with several processes shows up several times), "Worst offenders, last 10 min" and a rolling "Top CPU per 5s sample" list.
+- `scripts/cpu-offenders [minutes] [top_n] [spike_pct]`: groups the last N minutes of the atop recording by process name (average and peak CPU) and reports the last sample above `spike_pct` of total capacity. atop only offers per-program grouping as an interactive key, not as parseable output, so this parses `atop -P PRC`. The "Top CPU per 5s sample" list is a plain `atopsar -c -O` pipeline in `cpu.conf`.
+- `scripts/cpu-conky`: (re)starts conky on the non-primary monitor, found through `xrandr`, and passes its index in `CONKY_HEAD`.
+- `scripts/cpu-toggle` (`$mod+o`): raises the panel above all windows, or lowers it again. The state is read from the X stacking order, so it stays correct after a conky restart. It uses libX11 through `ctypes` because `xdotool` can raise but not lower a window.
+
+**Looking at the history afterwards:** `atop -r ~/.local/share/atop/atop_*.raw`, then `b` to jump to a time, `t`/`T` to step through samples, `p` to group by program, `C` to sort by CPU. Without a log file argument `atop -r` reads the system log in `/var/log/atop`, which only has the 10-minute samples.
+
+**Tuning and caveats**
+
+- Interval and disk: about 39 KB per sample (466 processes), so 2 s sampling was roughly 3.4 GB a day. 5 s is about 1.4 GB a day, about 4 GB with the 3-day retention. Edit `5 17280` in the unit file (interval and samples per file; keep samples times interval at 24 h) and `-mtime +3` for the retention. Samples are averages, so a spike shorter than the interval gets smoothed out. Without root atop has no kernel accounting, so a process that starts and exits within one interval may not appear.
+- The panel is an override-redirect window (`own_window_type = 'override'`) lowered to the bottom of the stack. Other options were tried and rejected: `dock` and `desktop` windows are still managed by i3 (stretched into a bar / floated over the layout), and `own_window = false` fails because another client owns the root window (`BadAccess`).
+- Conky measures `gap_x`/`gap_y` from the content width, not the whole window, so the values in `cpu.conf` are larger than the visible margin on purpose.
+- `${execi}` arguments stop at the first `}` and treat `$` specially, so `awk` programs do not work inside them; that is why the per-sample list is formatted with `sed` and `column -t`.
+- Colours: `own_window_colour`, `own_window_argb_value` and `default_border_color` in `cpu.conf`.
+
 ## xorg.conf.d
 
 Symlink the contents of `xorg.conf.d` under `/etx/X11/xorg.conf.d/`. You will have to use `sudo`.
@@ -67,7 +102,7 @@ Update November 11: a lot of stuff has changed to make things more lean for term
 4. Install `jump` by `yay -S jump` or `snap install jump`
 5. Run `~/git/zsh/ohmyzsh/tools/install.sh`
 6. Symlink `.zshrc`, `.zprofile` and `.zsh_aliases` under $HOME
-7. Symlink the stuff under `configurations-and-scripts/systemd` under `~/.config/systemd/user`
+7. Symlink the stuff under `configurations-and-scripts/systemd` under `~/.config/systemd/user` (this also includes `atop-user.service`, see the CPU spike monitor under i3; enable it separately)
 8. Run:
    ```
    systemctl --user enable --now zplug-update.timer

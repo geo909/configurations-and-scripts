@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Summarise recent CPU offenders from the user atop recording (atop-user.service).
+
+usage: cpu-offenders [window_minutes=10] [top_n=5] [spike_pct=40]
+Prints plain text for conky: top processes by CPU time over the window (avg/peak),
+grouped by process name, and the latest sample where total CPU exceeded spike_pct
+of machine capacity.
+"""
+import glob, os, re, subprocess, sys, time
+from collections import defaultdict
+
+win = int(sys.argv[1]) if len(sys.argv) > 1 else 10
+top_n = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+spike_pct = float(sys.argv[3]) if len(sys.argv) > 3 else 40.0
+
+logs = sorted(glob.glob(os.path.expanduser("~/.local/share/atop/atop_*.raw")))
+if not logs:
+    sys.exit("no atop log")
+start = time.strftime("%H:%M", time.localtime(time.time() - win * 60))
+out = subprocess.run(["atop", "-r", logs[-1], "-b", start, "-P", "PRC"],
+                     capture_output=True, text=True).stdout
+
+# PRC host epoch date time interval pid (name) state hertz utime stime ...
+# name is non-greedy: later fields contain an empty "()" that a greedy match would swallow
+rx = re.compile(r"^PRC \S+ (\d+) \S+ \S+ (\d+) \d+ \((.*?)\) [A-Z] (\d+) (\d+) (\d+)")
+samples = defaultdict(lambda: defaultdict(float))  # epoch -> name -> cpu% of one core
+for line in out.splitlines():
+    m = rx.match(line)
+    if not m:
+        continue
+    epoch, itv, name, hz, ut, st = int(m[1]), int(m[2]) or 1, m[3], int(m[4]) or 100, int(m[5]), int(m[6])
+    samples[epoch][name] += (ut + st) / hz / itv * 100
+
+if not samples:
+    sys.exit("no samples yet")
+
+ncpu = os.cpu_count() or 1
+tot, peak = defaultdict(float), defaultdict(float)
+for procs in samples.values():
+    for n, p in procs.items():
+        tot[n] += p
+        peak[n] = max(peak[n], p)
+cnt = len(samples)
+for n, _ in sorted(tot.items(), key=lambda kv: -kv[1])[:top_n]:
+    print(f"{n[:16]:<16} avg {tot[n]/cnt:5.0f}%  max {peak[n]:5.0f}%")
+
+spike = None
+for ep in sorted(samples):
+    total = sum(samples[ep].values()) / ncpu
+    if total >= spike_pct:
+        spike = (ep, total, max(samples[ep].items(), key=lambda kv: kv[1]))
+print()
+if spike:
+    ep, total, (n, p) = spike
+    print(f"last spike {time.strftime('%H:%M:%S', time.localtime(ep))}  {total:.0f}% total")
+    print(f"  by {n[:16]} {p:.0f}%")
+else:
+    print(f"no spike >{spike_pct:.0f}% in last {win}m")

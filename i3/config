@@ -90,6 +90,8 @@ bindcode $mod+Ctrl+$q exec --no-startup-id bqclip
 
 # connect menu: bluetooth / audio output / vpn (Tab switches mode)
 bindcode $mod+$c exec --no-startup-id rofi-connect
+# toggle the background CPU conky above/below all windows
+bindcode $mod+$o exec --no-startup-id ~/.config/i3/scripts/cpu-toggle
 bindcode $mod+$i exec --no-startup-id rofi-windows
 bindcode $mod+Ctrl+$x --release exec --no-startup-id xkill
 
@@ -328,6 +330,8 @@ exec --no-startup-id flameshot
 # setxkbmap moved to ~/.xprofile (applies at X session start, not just i3)
 exec --no-startup-id blueman-applet
 exec --no-startup-id redshift-gtk
+exec --no-startup-id systemctl --user start atop-user.service
+exec --no-startup-id ~/.config/i3/scripts/cpu-conky
 # XFCE settings daemon: re-applies the keyboard layout (xfconf channel keyboard-layout)
 # when X resets it on dock/keyboard hotplug, and shows the display-switch popup
 exec --no-startup-id xfsettingsd
