@@ -16,3 +16,14 @@ __pycache__/
 /i3/scripts/subprocess
 /i3/scripts/sys
 /i3/scripts/time
+
+# Claude Code plan files and editor backups
+.claude/
+*.old
+
+# Machine-specific symlinks in bin/
+/bin/python
+/bin/python3
+/bin/repo-secrets-sync
+/bin/code-bi
+/bin/dbtx
