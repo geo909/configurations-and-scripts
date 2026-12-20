@@ -1,0 +1,17 @@
+#!/bin/sh
+# Top two CPU users per atop 5s sample, last ~2 min, fixed-width columns.
+# (Lives in a script because conky's ${execi} can't contain awk's braces.)
+atopsar -r "$(ls -t ~/.local/share/atop/atop_*.raw | head -1)" -c -O -b "$(date +%H:%M -d '-2 min')" | tail -10 |
+awk -F'|' '$0 !~ /^[0-9]/ { next }
+{
+  o = substr($1, 1, 8)
+  for (i = 1; i <= 2; i++) {
+    s = $i
+    if (i == 1) sub(/^[0-9:]+ +/, "", s)
+    sub(/^ +/, "", s); sub(/^[0-9]+ +/, "", s)
+    match(s, / +[0-9]+%[ ]*$/)
+    n = substr(s, 1, RSTART - 1); p = substr(s, RSTART); gsub(/ /, "", p)
+    o = o sprintf("  %-12.12s %4s", n, p)
+  }
+  print o
+}'
