@@ -26,7 +26,7 @@ case "$STATUS" in
         ;;
     "Full"|"Not charging")
         if [ "$PERCENT" -ge 98 ]; then
-            LABEL="🔌 Full"
+            LABEL="🔌"
         else
             LABEL="🔌 AC"  # Plugged in, but battery charge is capped/paused
         fi

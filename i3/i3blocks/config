@@ -1,5 +1,5 @@
 # ~/.config/i3blocks/config
-separator_block_width=25
+separator_block_width=14
 markup=pango
 
 [memory]
@@ -52,7 +52,7 @@ interval=30
 signal=10
 
 [time]
-command=date '+%a, %b %d - %H:%M'
+command=date '+%a %d/%m - %H:%M'
 interval=30
 #separator=false
 

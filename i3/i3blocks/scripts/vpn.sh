@@ -16,9 +16,9 @@ if compgen -G "/sys/class/net/tun*" >/dev/null; then
     echo "<span foreground=\"$GREEN_LIGHT\">VPN 🔒</span>"
     echo "VPN"
 elif [ -f "$MARK" ] && [ $(( $(date +%s) - $(stat -c %Y "$MARK") )) -lt 180 ]; then
-    echo "<span foreground=\"$ORANGE\">VPN … 🔓</span>"
-    echo "VPN …"
+    echo "<span foreground=\"$ORANGE\">VPN 🔓</span>"
+    echo "VPN"
 else
-    echo "<span foreground=\"$GRAY\">VPN off 🔓</span>"
-    echo "VPN off"
+    echo "<span foreground=\"$GRAY\">VPN 🔓</span>"
+    echo "VPN"
 fi

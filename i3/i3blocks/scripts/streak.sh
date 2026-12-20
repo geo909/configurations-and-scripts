@@ -11,4 +11,6 @@ if [ "$BLOCK_BUTTON" = "1" ]; then
     "$PTAB" snooze 30 --toggle >/dev/null 2>&1
 fi
 
-"$PTAB" status --format i3blocks 2>/dev/null || echo "⚪ ptab?"
+# Drop the "Since break" caption to save bar space (minutes + emoji only)
+"$PTAB" status --format i3blocks 2>/dev/null | sed -e 's|<span foreground="[^"]*">Since break</span> ||' -e 's|^Since break ||' \
+    | grep . || echo "⚪ ptab?"

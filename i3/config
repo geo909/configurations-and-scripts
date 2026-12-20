@@ -60,6 +60,7 @@ set $y_bg       #222222
 set $y_bg2      #2c2c2c
 set $y_line     #343434
 set $y_border   #5a5a5a
+set $y_sep      #7a7a7a
 set $y_fg       #fdfdfd
 set $y_dim      #928986
 set $y_prussian #308280
@@ -369,7 +370,7 @@ exec --no-startup-id ~/.config/i3/scripts/i3-session start 10
 bar {
     output primary
     status_command i3blocks
-	font pango:Exo2, FontAwesome5Free, FontAwesome5Brands, SymbolsNerdFont 11
+	font pango:Exo2, FontAwesome5Free, FontAwesome5Brands, SymbolsNerdFont 10
 	position bottom
 	mode dock
 	modifier None
@@ -378,7 +379,7 @@ bar {
 	colors {
 		background $y_bg
 		statusline $y_fg
-		separator  $y_line
+		separator  $y_sep
 		#                  border      backgr.     text
 		focused_workspace  $y_orange_l $y_prussian $y_fg
 		active_workspace   $y_dim      $y_line     $y_fg
@@ -391,7 +392,7 @@ bar {
 # Workspace buttons only (no status blocks, no tray) on the other monitor.
 bar {
     output nonprimary
-	font pango:Exo2, FontAwesome5Free, FontAwesome5Brands, SymbolsNerdFont 11
+	font pango:Exo2, FontAwesome5Free, FontAwesome5Brands, SymbolsNerdFont 10
 	position bottom
 	mode dock
 	modifier None

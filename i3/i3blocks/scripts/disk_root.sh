@@ -6,7 +6,7 @@ source "$(dirname "$0")/colors.sh"
 read -r USED_PCT AVAIL <<< "$(df -hP / | awk 'NR==2 {gsub(/%/,"",$5); print $5, $4}')"
 
 UPCT=$((USED_PCT + 0))
-TXT="/: $AVAIL free ($UPCT% used)  "
+TXT="/: $AVAIL free  "
 
 if [ "$UPCT" -ge 90 ]; then
     COLOR="$RED"

@@ -2,7 +2,7 @@
 # Swap indicator: one circle per monitor, left green and right orange, always.
 # The FILLED circle is the monitor holding workspaces 1-6 right now (see i3/scripts/swap-sides):
 #   default "● ○" (1-6 on the left)    swapped "○ ●" (1-6 on the right)    one monitor "●"
-# A grey "Swap screens" label says what the block is (click it). Left click swaps. Updated instantly via signal 14 (swap-sides sends it); the interval
+# A grey "⇄" label marks it as the swap button (click it). Left click swaps. Updated instantly via signal 14 (swap-sides sends it); the interval
 # is only a safety net for reloads and monitor blips.
 
 source "$(dirname "$0")/colors.sh"
@@ -16,8 +16,8 @@ outs=$(i3-msg -t get_outputs | jq -c '[.[] | select(.active and .name != "xroot-
 n=$(jq 'length' <<<"$outs")
 
 if [ "$n" -lt 2 ]; then
-    echo "<span foreground=\"$GRAY\">Swap screens</span> <span foreground=\"$GREEN_LIGHT\">●</span>"
-    echo "Swap screens ●"
+    echo "<span foreground=\"$GRAY\">⇄</span> <span foreground=\"$GREEN_LIGHT\">●</span>"
+    echo "⇄ ●"
     exit 0
 fi
 
@@ -33,5 +33,5 @@ fi
 left=$(jq -r '.[0].name' <<<"$outs")
 if [ "$holder" = "$left" ]; then l="●"; r="○"; else l="○"; r="●"; fi
 
-echo "<span foreground=\"$GRAY\">Swap screens</span> <span foreground=\"$GREEN_LIGHT\">$l</span> <span foreground=\"$ORANGE\">$r</span>"
-echo "Swap screens $l $r"
+echo "<span foreground=\"$GRAY\">⇄</span> <span foreground=\"$GREEN_LIGHT\">$l</span> <span foreground=\"$ORANGE\">$r</span>"
+echo "⇄ $l $r"
