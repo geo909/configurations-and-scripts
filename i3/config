@@ -210,6 +210,12 @@ set $ws0 10
 # swap the 1-6 / 7-10 groups between the left and right monitor (head-position variety)
 bindcode $mod+Shift+$p exec --no-startup-id ~/.config/i3/scripts/swap-sides
 
+# ...and do it automatically every $swap_minutes (0 = off), with a notification $swap_warn
+# seconds before. $mod+Shift+r re-reads these values (see scripts/swap-timer).
+set $swap_minutes 20
+set $swap_warn 10
+exec_always --no-startup-id ~/.config/i3/scripts/swap-timer $swap_minutes $swap_warn
+
 
 # Pin workspaces to monitors: 1-6 on the primary monitor, 7-10 on the other one. No
 # hardcoded output names, so it works at home, at the office and on the laptop alone:
