@@ -21,7 +21,7 @@ Symlink the `vifm` directory to `$HOME/.config/vifm`
 
 ### Colours (Yaru palette)
 
-i3 window borders, both bars, the i3blocks colours and the conky panel share one palette taken from Yaru-prussiangreen-dark (GTK) and the "Yaru Dark" VS Code theme: backgrounds `#222222`/`#2c2c2c`, accent prussian green `#308280` (focused workspace, conky), orange `#df4a16` (focused window border, binding mode), red `#c7162b` (urgent). They stay dark in both light and dark mode. The values live in the `set $y_*` variables at the top of the appearance section of `i3/config`, in `i3/i3blocks/scripts/colors.sh` (`TEAL` is a lightened prussian green so it reads on the bar) and in `i3/conky/cpu.conf`; change them together. After editing, `$mod+Shift+r` reloads i3 and the bar, and `scripts/cpu-conky` restarts the conky panel.
+i3 window borders, both bars, the i3blocks colours and the conky panel share one palette taken from Yaru-prussiangreen-dark (GTK) and the "Yaru Dark" VS Code theme: backgrounds `#222222`/`#2c2c2c`, accent prussian green `#308280` (focused workspace, conky), orange `#df4a16` (focused window border, binding mode), red `#c7162b` (urgent). They stay dark in both light and dark mode. The terminal is the exception: the `builtin` xfce4-terminal palettes in `bin/auto-theme` (`TERMINAL`) carry the same Yaru colours for dark and light, with ANSI "blue" being prussian green (`#308280` on light, lightened on dark), "yellow" amber and "red" Yaru red/orange. zsh (`zsh/.spaceshiprc.zsh`, syntax highlighting, autosuggestions, `ls`) deliberately uses only ANSI colour names, so it follows the terminal palette and stays readable in both modes. Don't put hex colours in the prompt. The values live in the `set $y_*` variables at the top of the appearance section of `i3/config`, in `i3/i3blocks/scripts/colors.sh` (`TEAL` is a lightened prussian green so it reads on the bar) and in `i3/conky/cpu.conf`; change them together. After editing, `$mod+Shift+r` reloads i3 and the bar, and `scripts/cpu-conky` restarts the conky panel.
 
 ### Session save/restore (i3-restore + Chrome windows per workspace)
 
@@ -114,7 +114,7 @@ Update November 11: a lot of stuff has changed to make things more lean for term
 3. `git clone https://github.com/zsh-users/zsh-autosuggestions.git ~/git/zsh/zsh-users/zsh-autosuggestions`
 4. Install `jump` by `yay -S jump` or `snap install jump`
 5. Run `~/git/zsh/ohmyzsh/tools/install.sh`
-6. Symlink `.zshrc`, `.zprofile`, `.zsh_aliases` and `profile/.xprofile` (keyboard layout, i3 primary output) under $HOME
+6. Symlink `.zshrc`, `.zprofile`, `.zsh_aliases`, `.spaceshiprc.zsh` (prompt) and `profile/.xprofile` (keyboard layout, i3 primary output) under $HOME
 7. Symlink the stuff under `configurations-and-scripts/systemd` under `~/.config/systemd/user` (this also includes `atop-user.service`, see the CPU spike monitor under i3; enable it separately)
 8. Run:
    ```
