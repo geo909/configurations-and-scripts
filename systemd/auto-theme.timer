@@ -1,0 +1,9 @@
+[Unit]
+Description=Re-evaluate light/dark theme every 10 minutes
+
+[Timer]
+OnStartupSec=5s
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

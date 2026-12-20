@@ -1,0 +1,6 @@
+[Unit]
+Description=Switch GTK theme light/dark following the sun (see bin/auto-theme)
+
+[Service]
+Type=oneshot
+ExecStart=%h/bin/auto-theme apply

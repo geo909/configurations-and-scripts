@@ -41,6 +41,11 @@ command=~/.config/i3/i3blocks/scripts/redshift.sh
 interval=10
 signal=12
 
+[theme]
+command=~/.config/i3/i3blocks/scripts/theme.sh
+interval=60
+signal=11
+
 [time]
 command=date '+%a, %b %d - %H:%M'
 interval=30

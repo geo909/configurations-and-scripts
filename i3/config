@@ -163,6 +163,9 @@ bindcode $mod+$w layout tabbed
 bindsym $mod+Shift+space floating toggle
 bindcode $mod+$t floating toggle
 
+# toggle light/dark theme (manual until the sun next crosses the threshold, see bin/auto-theme)
+bindcode $mod+Shift+$t exec --no-startup-id ~/bin/auto-theme toggle
+
 # change focus between tiling / floating windows
 bindsym $mod+space focus mode_toggle
 
@@ -345,6 +348,8 @@ exec --no-startup-id ~/.config/i3/scripts/cpu-conky
 # XFCE settings daemon: re-applies the keyboard layout (xfconf channel keyboard-layout)
 # when X resets it on dock/keyboard hotplug, and shows the display-switch popup
 exec --no-startup-id xfsettingsd
+# Light/dark theme follows the sun (timer runs bin/auto-theme apply every 10 min)
+exec --no-startup-id systemctl --user start auto-theme.timer
 # Restore the last saved session (layouts, terminals, Chrome windows per workspace),
 # then save every 10 minutes. Runs at login only, not on restart/reload. See README.
 exec --no-startup-id ~/.config/i3/scripts/i3-session start 10
