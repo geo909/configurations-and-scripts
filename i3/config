@@ -218,22 +218,15 @@ set $swap_minutes 20
 set $swap_warn 10
 exec_always --no-startup-id ~/.config/i3/scripts/swap-timer $swap_minutes $swap_warn
 
-
-# Pin workspaces to monitors: 1-6 on the primary monitor, 7-10 on the other one. No
-# hardcoded output names, so it works at home, at the office and on the laptop alone:
-# with a single screen the "nonprimary" pins match nothing and are ignored (everything
-# lands on that screen). Matched by number, so renamed workspaces (e.g. "4:code") follow.
-# Keep the LEFT monitor primary: `xrandr --output <name> --primary`.
-workspace 1 output primary
-workspace 2 output primary
-workspace 3 output primary
-workspace 4 output primary
-workspace 5 output primary
-workspace 6 output primary
-workspace 7 output nonprimary
-workspace 8 output nonprimary
-workspace 9 output nonprimary
-workspace 10 output nonprimary
+# Pin workspaces to monitors. pins/current.conf is a symlink to pins/default.conf (1-6 on
+# the non-primary = left monitor, 7-10 on the primary = right one, which also carries the
+# full bar and tray) or to pins/swapped.conf; swap-sides repoints it and reloads i3, so a
+# new workspace always opens on its group's current side. ensure-primary creates the link
+# at login if it is missing. No hardcoded output names, so it works at home, at the office
+# and on the laptop alone: with a single screen the "nonprimary" pins match nothing and
+# are ignored (everything lands on that screen). Matched by number, so renamed workspaces
+# (e.g. "4:code") follow. Keep the RIGHT monitor primary (XFCE Display settings).
+include ~/.config/i3/pins/current.conf
 
 # switch to workspace
 bindsym $mod+1 workspace number $ws1

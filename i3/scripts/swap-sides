@@ -1,20 +1,22 @@
 #!/usr/bin/env -S python3 -I
 """Flip workspace groups 1-6 / 7-10 between the two outer monitors.
 
-The i3 config pins 1-6 to the *primary* output and 7-10 to *nonprimary*; this moves the
-workspaces at runtime only (the pins and X's primary output are left alone, since
-xfsettingsd resets a changed primary). A monitor blip or login therefore returns to
-the default layout. State is read from i3 itself (where 1-6 are right now), so nothing
-is stored. Works with any output names: the two outermost active monitors are used.
+Moves the existing workspaces, and points the i3 pins (pins/current.conf, included by the
+i3 config) at pins/default.conf or pins/swapped.conf to match, then reloads i3, so new
+workspaces open on their group's side too. X's primary output (right monitor: full bar,
+tray) never changes. Where the groups are is read from i3 itself (where 1-6 are right
+now). Works with any output names: the two outermost active monitors are used.
 Usage: swap-sides [--dry-run]
 """
 import json
+import os
 import subprocess
 import sys
 
 DRY = "--dry-run" in sys.argv
-GROUP_A = range(1, 7)    # default: primary monitor
-GROUP_B = range(7, 11)   # default: the other monitor
+GROUP_A = range(1, 7)    # default: the non-primary (left) monitor
+GROUP_B = range(7, 11)   # default: the primary (right) monitor
+PINS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "pins")
 
 
 def msg(*args):
@@ -66,6 +68,24 @@ else:
     notify("no workspaces 1-10 to move")
     sys.exit(0)
 b_target = other(a_target)
+
+
+def set_pins(swapped):
+    """Point pins/current.conf at the pin set for the new layout and reload i3."""
+    name = "swapped.conf" if swapped else "default.conf"
+    if DRY:
+        print(f"pins -> {name}; reload")
+        return
+    tmp = os.path.join(PINS, ".current.conf.tmp")
+    if os.path.lexists(tmp):
+        os.remove(tmp)
+    os.symlink(name, tmp)
+    os.replace(tmp, os.path.join(PINS, "current.conf"))   # atomic: i3 never sees no link
+    msg("reload")
+
+
+primary = next((o["name"] for o in outs if o.get("primary")), None)
+set_pins(swapped=a_target == primary)
 
 visible = [w["name"] for w in ws if w["visible"] and not w["focused"]]
 focused = next((w["name"] for w in ws if w["focused"]), None)

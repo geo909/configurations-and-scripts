@@ -29,3 +29,6 @@ __pycache__/
 /bin/dbtx
 /bin/windows
 /etc/windowsvm.rdp
+
+# Which i3 workspace pins are active (default/swapped), switched by i3/scripts/swap-sides
+/i3/pins/current.conf
