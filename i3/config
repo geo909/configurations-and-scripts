@@ -213,10 +213,10 @@ set $ws0 10
 bindcode $mod+Shift+$p exec --no-startup-id ~/.config/i3/scripts/swap-sides
 
 # ...and do it automatically every $swap_minutes (0 = off), with a notification $swap_warn
-# seconds before. $mod+Shift+r re-reads these values (see scripts/swap-timer).
+# seconds before. $mod+Shift+r re-reads these values (see scripts/auto-swap-sides).
 set $swap_minutes 20
 set $swap_warn 10
-exec_always --no-startup-id ~/.config/i3/scripts/swap-timer $swap_minutes $swap_warn
+exec_always --no-startup-id ~/.config/i3/scripts/auto-swap-sides $swap_minutes $swap_warn
 
 # Pin workspaces to monitors. pins/current.conf is a symlink to pins/default.conf (1-6 on
 # the non-primary = left monitor, 7-10 on the primary = right one, which also carries the

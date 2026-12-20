@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+# Swap the workspace groups between the monitors every N minutes (see swap-sides), after a
+# notification WARN seconds before. Started by i3 with the values from `set $swap_minutes`
+# and `set $swap_warn` in i3/config (exec_always, so $mod+Shift+r applies changes; a new
+# instance replaces the old one). Every swap, by key too, reloads i3 and so restarts the
+# countdown. 0 minutes = off.
+# Usage: auto-swap-sides MINUTES [WARN_SECONDS]      (MINUTES may be fractional, for testing)
+# Test without touching the monitors: SWAP_CMD="swap-sides --dry-run" auto-swap-sides 0.3 5
+
+MINUTES="${1:-0}"
+WARN="${2:-10}"
+SWAP_CMD="${SWAP_CMD:-$(dirname "$(readlink -f "$0")")/swap-sides}"
+LOCK="${XDG_RUNTIME_DIR:-/tmp}/auto-swap-sides.lock"
+
+# Single instance: every i3 reload re-runs exec_always (and swap-sides itself reloads i3),
+# so kill every other running timer. Found by process, not a pidfile: a pidfile got
+# deleted by the dying instance's cleanup, and the timers piled up. The lock serialises
+# two timers starting at once, so they can't kill each other and leave none.
+exec 9>"$LOCK"
+flock 9
+for pid in $(pgrep -f '^bash .*/auto-swap-sides( |$)'); do
+    [ "$pid" != "$$" ] && kill "$pid" 2>/dev/null
+done
+flock -u 9
+exec 9>&-
+# sleep in the background and wait on it, so SIGTERM stops us at once and takes the sleep along
+trap 'kill $(jobs -p) 2>/dev/null' EXIT
+trap 'exit 0' TERM INT
+
+INTERVAL=$(awk -v m="$MINUTES" 'BEGIN { printf "%d", m * 60 }')
+if [ "$INTERVAL" -le 0 ]; then
+    exit 0   # disabled
+fi
+if [ "$INTERVAL" -le "$WARN" ]; then
+    echo "auto-swap-sides: interval (${INTERVAL}s) must be longer than the warning (${WARN}s)" >&2
+    exit 1
+fi
+
+while true; do
+    sleep $((INTERVAL - WARN)) & wait $!
+    # nothing to swap with a single monitor
+    [ "$(i3-msg -t get_outputs | jq '[.[] | select(.active and .name != "xroot-0")] | length')" -ge 2 ] || continue
+    notify-send -t $((WARN * 1000)) -h string:x-canonical-private-synchronous:auto-swap-sides \
+        "Swapping monitors in ${WARN}s" "Workspaces 1-6 and 7-10 trade sides."
+    sleep "$WARN" & wait $!
+    # foreground on purpose: its i3 reload starts a fresh timer that kills this one, and
+    # bash holds that SIGTERM until the swap has finished
+    $SWAP_CMD
+done
