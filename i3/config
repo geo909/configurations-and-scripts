@@ -59,6 +59,7 @@ font pango:monospace 9
 set $y_bg       #222222
 set $y_bg2      #2c2c2c
 set $y_line     #343434
+set $y_border   #5a5a5a
 set $y_fg       #fdfdfd
 set $y_dim      #928986
 set $y_prussian #308280
@@ -373,14 +374,15 @@ bar {
 	mode dock
 	modifier None
 	tray_output primary
+	strip_workspace_numbers yes
 	colors {
 		background $y_bg
 		statusline $y_fg
 		separator  $y_line
 		#                  border      backgr.     text
-		focused_workspace  $y_prussian $y_prussian $y_fg
-		active_workspace   $y_bg2      $y_bg2      $y_fg
-		inactive_workspace $y_bg       $y_bg       $y_dim
+		focused_workspace  $y_orange_l $y_prussian $y_fg
+		active_workspace   $y_dim      $y_line     $y_fg
+		inactive_workspace $y_border   $y_bg2      $y_dim
 		urgent_workspace   $y_error    $y_error    $y_fg
 		binding_mode       $y_orange   $y_orange   $y_fg
 	}
@@ -394,14 +396,15 @@ bar {
 	mode dock
 	modifier None
 	tray_output none
+	strip_workspace_numbers yes
 	colors {
 		background $y_bg
 		statusline $y_fg
 		separator  $y_line
 		#                  border      backgr.     text
-		focused_workspace  $y_prussian $y_prussian $y_fg
-		active_workspace   $y_bg2      $y_bg2      $y_fg
-		inactive_workspace $y_bg       $y_bg       $y_dim
+		focused_workspace  $y_orange_l $y_prussian $y_fg
+		active_workspace   $y_dim      $y_line     $y_fg
+		inactive_workspace $y_border   $y_bg2      $y_dim
 		urgent_workspace   $y_error    $y_error    $y_fg
 		binding_mode       $y_orange   $y_orange   $y_fg
 	}
