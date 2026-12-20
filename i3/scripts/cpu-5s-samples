@@ -1,5 +1,6 @@
 #!/bin/sh
-# Top two CPU users per atop 5s sample, last ~2 min, fixed-width columns.
+# Top two CPU users per atop sample (interval set in systemd/atop-user.service), last ~2 min,
+# fixed-width columns.
 # (Lives in a script because conky's ${execi} can't contain awk's braces.)
 atopsar -r "$(ls -t ~/.local/share/atop/atop_*.raw | head -1)" -c -O -b "$(date +%H:%M -d '-2 min')" | tail -10 |
 awk -F'|' '$0 !~ /^[0-9]/ { next }

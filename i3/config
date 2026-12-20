@@ -1,6 +1,5 @@
 # i3 config file (v4)
 # Please see http://i3wm.org/docs/userguide.html for a complete reference!
-# Last updated: 2026-12-19
 
 ##############################################################################
 ##  VARIABLES
@@ -209,7 +208,7 @@ set $ws7 7
 set $ws8 8
 set $ws9 9
 set $ws0 10
-# swap the 1-6 / 7-10 groups between the left and right monitor (head-position variety)
+# swap the two workspace groups between the monitors (head-position variety, see scripts/swap-sides)
 bindcode $mod+Shift+$p exec --no-startup-id ~/.config/i3/scripts/swap-sides
 
 # ...and do it automatically every $swap_minutes (0 = off), with a notification $swap_warn
@@ -218,14 +217,13 @@ set $swap_minutes 20
 set $swap_warn 10
 exec_always --no-startup-id ~/.config/i3/scripts/auto-swap-sides $swap_minutes $swap_warn
 
-# Pin workspaces to monitors. pins/current.conf is a symlink to pins/default.conf (1-6 on
-# the non-primary = left monitor, 7-10 on the primary = right one, which also carries the
-# full bar and tray) or to pins/swapped.conf; swap-sides repoints it and reloads i3, so a
-# new workspace always opens on its group's current side. ensure-primary creates the link
-# at login if it is missing. No hardcoded output names, so it works at home, at the office
-# and on the laptop alone: with a single screen the "nonprimary" pins match nothing and
-# are ignored (everything lands on that screen). Matched by number, so renamed workspaces
-# (e.g. "4:code") follow. Keep the RIGHT monitor primary (XFCE Display settings).
+# Pin workspaces to monitors. pins/current.conf is a symlink to pins/default.conf or
+# pins/swapped.conf (which group goes where is in those files); swap-sides repoints it and
+# reloads i3, so a new workspace always opens on its group's current side. ensure-primary
+# creates the link at login if it is missing, and picks a primary monitor if none is set.
+# Pins name primary/nonprimary, not outputs, so this works on any monitor setup: with a
+# single screen the "nonprimary" pins match nothing and everything lands on that screen.
+# Matched by number, so renamed workspaces follow (see scripts/rename.sh).
 include ~/.config/i3/pins/current.conf
 
 # switch to workspace
@@ -349,10 +347,10 @@ exec --no-startup-id ~/.config/i3/scripts/cpu-conky
 # XFCE settings daemon: re-applies the keyboard layout (xfconf channel keyboard-layout)
 # when X resets it on dock/keyboard hotplug, and shows the display-switch popup
 exec --no-startup-id xfsettingsd
-# Light/dark theme follows the sun (timer runs bin/auto-theme apply every 10 min)
+# Light/dark theme follows the sun (systemd/auto-theme.timer runs bin/auto-theme apply)
 exec --no-startup-id systemctl --user start auto-theme.timer
 # Restore the last saved session (layouts, terminals, Chrome windows per workspace),
-# then save every 10 minutes. Runs at login only, not on restart/reload. See README.
+# then save every N minutes (the argument). Runs at login only, not on restart/reload. See README.
 exec --no-startup-id ~/.config/i3/scripts/i3-session start 10
 
 ##############################################################################

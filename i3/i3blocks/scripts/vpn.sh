@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # VPN status block (openvpn3). Left click opens the rofi-connect VPN menu.
-# Updated instantly via signal 13 (rofi-connect sends it after a VPN action),
-# the interval is only a safety net.
+# Updated instantly via the [vpn] signal in i3blocks/config (rofi-connect sends it after a
+# VPN action); the interval is only a safety net.
 # State is read from the tun interface, which is instant (unlike `openvpn3 sessions-list`, ~1.5s).
 
 source "$(dirname "$0")/colors.sh"

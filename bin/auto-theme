@@ -10,7 +10,7 @@ xdg-desktop-portal (see xdg-desktop-portal/portals.conf). xfce4-terminal colours
 set through xfconf too (open windows update live); the schemes are picked in
 auto-theme/auto-theme.conf.
 
-Usage: auto-theme [apply|toggle|light|dark|auto|status [--porcelain] [--at ISO]]
+Usage: auto-theme [apply|toggle|light|dark|auto|list|status [--porcelain] [--at ISO]]
   apply   follow the sun (default; run by the systemd timer). A manual choice
           stays until the sun next crosses the threshold, then auto resumes.
   toggle  flip the current theme manually (i3 keybinding / bar click)

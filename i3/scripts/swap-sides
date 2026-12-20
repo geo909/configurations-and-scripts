@@ -1,11 +1,10 @@
 #!/usr/bin/env -S python3 -I
-"""Flip workspace groups 1-6 / 7-10 between the two outer monitors.
+"""Flip the two workspace groups (GROUP_A / GROUP_B below) between the two outer monitors.
 
 Moves the existing workspaces, and points the i3 pins (pins/current.conf, included by the
 i3 config) at pins/default.conf or pins/swapped.conf to match, then reloads i3, so new
-workspaces open on their group's side too. X's primary output (right monitor: full bar,
-tray) never changes. Where the groups are is read from i3 itself (where 1-6 are right
-now). Works with any output names: the two outermost active monitors are used.
+workspaces open on their group's side too. X's primary output (full bar, tray) never
+changes. Where the groups are is read from i3 itself (where GROUP_A is right now). Works with any output names: the two outermost active monitors are used.
 Usage: swap-sides [--dry-run]
 """
 import json
@@ -14,8 +13,8 @@ import subprocess
 import sys
 
 DRY = "--dry-run" in sys.argv
-GROUP_A = range(1, 7)    # default: the non-primary (left) monitor
-GROUP_B = range(7, 11)   # default: the primary (right) monitor
+GROUP_A = range(1, 7)    # default sides: see pins/default.conf
+GROUP_B = range(7, 11)
 PINS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "pins")
 
 

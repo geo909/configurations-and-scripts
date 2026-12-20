@@ -1,7 +1,6 @@
-Add the stuff here under ~/.config/systemd/user/....
+User units. Symlink them into `~/.config/systemd/user/`, then `systemctl --user daemon-reload` and enable the ones you want. Intervals and schedules are in the unit files themselves.
 
-Units here are symlinked into ~/.config/systemd/user/. `atop-user.service` is documented in the main README (CPU spike monitor).
-
-`auto-theme.service` + `auto-theme.timer` run `bin/auto-theme apply` every 10 minutes (light/dark theme following the sun, see the main README). Enable with `systemctl --user enable --now auto-theme.timer` after symlinking both files.
-
-`please-take-a-break.service` runs the `ptab` daemon (separate repo `~/git/please-take-a-break`, installed with `uv tool install -e .`). Enable with `systemctl --user enable --now please-take-a-break.service` after symlinking.
+- `atop-user.service`: per-process CPU recorder for the CPU spike monitor (main README, i3 section).
+- `auto-theme.service` + `auto-theme.timer`: run `bin/auto-theme apply` periodically, light/dark theme following the sun (main README). Enable the timer: `systemctl --user enable --now auto-theme.timer`.
+- `please-take-a-break.service`: runs the `ptab` daemon (separate repo `~/git/please-take-a-break`, installed with `uv tool install -e .`). `systemctl --user enable --now please-take-a-break.service`.
+- `zplug-update.*`, `zsh-compdump.*`: zsh maintenance timers (main README, ZSH).

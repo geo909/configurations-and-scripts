@@ -2,7 +2,8 @@
 # Light/dark theme status block (see bin/auto-theme). Shown next to redshift.
 # Left click toggles the theme, right click goes back to following the sun.
 # "*" marks a manual choice (kept until the sun next crosses the threshold).
-# Updated instantly via signal 11 (auto-theme sends it); the interval is a fallback.
+# Updated instantly via the [theme] signal in i3blocks/config (auto-theme sends it); the
+# interval is a fallback.
 
 source "$(dirname "$0")/colors.sh"
 

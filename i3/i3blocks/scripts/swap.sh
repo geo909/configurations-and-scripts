@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Swap indicator: one circle per monitor, left green and right orange, always.
-# The FILLED circle is the monitor holding workspaces 1-6 right now (see i3/scripts/swap-sides):
-#   default "● ○" (1-6 on the left)    swapped "○ ●" (1-6 on the right)    one monitor "●"
-# A grey "⇄" label marks it as the swap button (click it). Left click swaps. Updated instantly via signal 14 (swap-sides sends it); the interval
-# is only a safety net for reloads and monitor blips.
+# Swap indicator: one circle per monitor, left to right, after a grey "⇄" label that marks
+# it as the swap button. The FILLED circle is the monitor holding the first workspace group
+# (GROUP_A in i3/scripts/swap-sides) right now; one monitor shows a single circle.
+# Left click swaps. Updated instantly via the [swap] signal in i3blocks/config (swap-sides
+# sends it); the interval is only a safety net for reloads and monitor blips.
 
 source "$(dirname "$0")/colors.sh"
 

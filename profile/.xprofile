@@ -3,5 +3,5 @@
 setxkbmap -layout "us,gr" -option "" -option "grp:win_space_toggle" -option "grp:alt_shift_toggle" -option "caps:swapescape"
 
 
-# i3 needs a primary output (full bar + workspaces 1-6 live there); pick one if none is set
+# i3 puts its full bar on the primary output and shows none without one; pick one if none is set
 [ -x ~/.config/i3/scripts/ensure-primary ] && ~/.config/i3/scripts/ensure-primary

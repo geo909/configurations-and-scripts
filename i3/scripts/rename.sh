@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rename the current workspace to "N: <b>N</b> · name " (number in orange #ef8661).
+# Rename the current workspace to "N: <b>N</b> · name " (number in $y_orange_l from i3/config).
 # i3 needs the name to START with the number (else num = -1 and pinning breaks), so the
 # leading "N:" is only there for i3: the bars use strip_workspace_numbers to hide it, which
 # leaves " <b>N</b> · name  " (padded, bold number, pango markup).

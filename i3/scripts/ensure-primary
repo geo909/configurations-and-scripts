@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Make sure X has a primary output: the i3 config puts the full bar and workspaces 7-10 on
-# `primary`, and with no primary set no bar appears at all. If one is already set, do nothing;
+# Make sure X has a primary output: the i3 config puts the full bar, the tray and a workspace
+# group on `primary`, and with no primary set no bar appears at all. If one is already set, do nothing;
 # otherwise pick the rightmost active monitor. Also creates the i3 pins link. Called from
 # ~/.xprofile (login and $mod+Shift+r).
 
