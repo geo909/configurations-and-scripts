@@ -108,6 +108,14 @@ A conky panel for the second monitor that helps find out what caused an occasion
 - `${execi}` arguments stop at the first `}` and treat `$` specially, so `awk` programs do not work inside them; that is why the per-sample list is formatted with `sed` and `column -t`.
 - Colours: `own_window_colour`, `own_window_argb_value` and `default_border_color` in `cpu.conf`.
 
+### Break tracker (please-take-a-break)
+
+The streak of work without a break lives in its own repo, `~/git/please-take-a-break` (private for now). A user daemon watches X idle time; 5 minutes without input is a break. Only glue lives here: `i3/i3blocks/scripts/streak.sh` (the `[streak]` bar block, signal 10, left click snoozes notifications for 30 minutes) and `systemd/please-take-a-break.service`. The emoji ladder, thresholds and notification texts are in `~/.config/please-take-a-break/config.toml`, not tracked anywhere.
+
+1. `cd ~/git/please-take-a-break && uv tool install -e . && ptab init`
+2. Symlink `systemd/please-take-a-break.service` into `~/.config/systemd/user/` and `systemctl --user enable --now please-take-a-break.service`
+3. `$mod+Shift+r` to pick up the bar block. After editing the config, `systemctl --user restart please-take-a-break`.
+
 ## xorg.conf.d
 
 Symlink the contents of `xorg.conf.d` under `/etx/X11/xorg.conf.d/`. You will have to use `sudo`.

@@ -1,0 +1,12 @@
+[Unit]
+Description=please-take-a-break: track time without a break (see ~/git/please-take-a-break)
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/ptab run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

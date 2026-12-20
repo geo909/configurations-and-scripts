@@ -46,6 +46,11 @@ command=~/.config/i3/i3blocks/scripts/theme.sh
 interval=60
 signal=11
 
+[streak]
+command=~/.config/i3/i3blocks/scripts/streak.sh
+interval=30
+signal=10
+
 [time]
 command=date '+%a, %b %d - %H:%M'
 interval=30

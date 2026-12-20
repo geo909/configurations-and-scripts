@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# Time since your last break, as an emoji ladder (the please-take-a-break tool, separate repo:
+# ~/git/please-take-a-break). Ladder, thresholds and notifications live in its config,
+# ~/.config/please-take-a-break/config.toml. Refreshed instantly via signal 10 (the daemon
+# sends it when you step up a rung or take a break); the interval is the minute counter.
+# Left click: snooze notifications for 30 minutes, click again to cancel.
+
+PTAB="$HOME/.local/bin/ptab"
+
+if [ "$BLOCK_BUTTON" = "1" ]; then
+    "$PTAB" snooze 30 --toggle >/dev/null 2>&1
+fi
+
+"$PTAB" status --format i3blocks 2>/dev/null || echo "⚪ ptab?"
