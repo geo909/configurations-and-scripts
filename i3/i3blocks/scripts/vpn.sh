@@ -13,12 +13,12 @@ fi
 MARK="${XDG_RUNTIME_DIR:-/tmp}/rofi-connect-vpn-connecting"
 
 if compgen -G "/sys/class/net/tun*" >/dev/null; then
-    echo "<span foreground=\"$GREEN_LIGHT\">🔒 VPN</span>"
+    echo "<span foreground=\"$GREEN_LIGHT\">VPN 🔒</span>"
     echo "VPN"
 elif [ -f "$MARK" ] && [ $(( $(date +%s) - $(stat -c %Y "$MARK") )) -lt 180 ]; then
-    echo "<span foreground=\"$ORANGE\">🔓 VPN …</span>"
+    echo "<span foreground=\"$ORANGE\">VPN … 🔓</span>"
     echo "VPN …"
 else
-    echo "<span foreground=\"$GRAY\">🔓 VPN off</span>"
+    echo "<span foreground=\"$GRAY\">VPN off 🔓</span>"
     echo "VPN off"
 fi
