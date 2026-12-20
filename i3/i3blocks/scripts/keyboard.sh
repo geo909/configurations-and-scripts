@@ -8,12 +8,12 @@ GROUP_TWO_STATUS=$(xset -q | awk '/Group 2:/ {print $4}')
 # Determine layout, background color, and text color for contrast
 if [ "$GROUP_TWO_STATUS" = "on" ]; then
     LAYOUT="GR"
-    BG_COLOR="$BLUE"
+    BG_COLOR="$TEAL"
     FG_COLOR="$BLACK"
 else
     LAYOUT="US"
     BG_COLOR="$MAGENTA"
-    FG_COLOR="$WHITE"
+    FG_COLOR="$BLACK"
 fi
 
 # Wrap the text in Pango markup with a background color and side padding spaces

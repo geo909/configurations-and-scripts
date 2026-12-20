@@ -54,14 +54,24 @@ hide_edge_borders none
 # is used in the bar {} block below.
 font pango:monospace 9
 
-# Window colours
-client.background       #2B2C2B
+# Yaru palette (Yaru-prussiangreen-dark GTK + the "Yaru Dark" VS Code theme). Kept dark in
+# both light and dark mode. i3blocks/scripts/colors.sh and i3/conky/cpu.conf use the same values.
+set $y_bg       #222222
+set $y_bg2      #2c2c2c
+set $y_line     #343434
+set $y_fg       #fdfdfd
+set $y_dim      #928986
+set $y_prussian #308280
+set $y_orange   #df4a16
+set $y_orange_l #ef8661
+set $y_error    #c7162b
 
-# class                 border  backgr. text    indicator
-client.focused          #f0544c #f0544c #ffffff #005f5f 
-client.focused_inactive #333333 #5f676a #ffffff #484e50
-client.unfocused        #333333 #222222 #888888 #292d2e
-client.urgent           #2f343a #900000 #ffffff #900000
+# class                 border      backgr.     text    indicator    child_border
+client.background       $y_bg
+client.focused          $y_orange   $y_orange   $y_fg   $y_orange_l  $y_orange
+client.focused_inactive $y_line     $y_bg2      $y_fg   $y_line      $y_line
+client.unfocused        $y_line     $y_bg       $y_dim  $y_line      $y_line
+client.urgent           $y_error    $y_error    $y_fg   $y_error     $y_error
 
 ##############################################################################
 ##  LAUNCHERS AND APPS
@@ -352,6 +362,17 @@ bar {
 	mode dock
 	modifier None
 	tray_output primary
+	colors {
+		background $y_bg
+		statusline $y_fg
+		separator  $y_line
+		#                  border      backgr.     text
+		focused_workspace  $y_prussian $y_prussian $y_fg
+		active_workspace   $y_bg2      $y_bg2      $y_fg
+		inactive_workspace $y_bg       $y_bg       $y_dim
+		urgent_workspace   $y_error    $y_error    $y_fg
+		binding_mode       $y_orange   $y_orange   $y_fg
+	}
 }
 
 # Workspace buttons only (no status blocks, no tray) on the other monitor.
@@ -362,4 +383,15 @@ bar {
 	mode dock
 	modifier None
 	tray_output none
+	colors {
+		background $y_bg
+		statusline $y_fg
+		separator  $y_line
+		#                  border      backgr.     text
+		focused_workspace  $y_prussian $y_prussian $y_fg
+		active_workspace   $y_bg2      $y_bg2      $y_fg
+		inactive_workspace $y_bg       $y_bg       $y_dim
+		urgent_workspace   $y_error    $y_error    $y_fg
+		binding_mode       $y_orange   $y_orange   $y_fg
+	}
 }

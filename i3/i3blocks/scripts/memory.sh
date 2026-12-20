@@ -16,7 +16,7 @@ TOTAL_GB=$(awk -v t="$TOTAL" 'BEGIN {printf "%.0fG", t/1024/1024}')
 
 # Format Pango markup dynamically based on consumption thresholds
 if [ "$PERCENT" -ge 90 ]; then
-    TEXT="<span background=\"$RED\" foreground=\"$WHITE\"> $USED_GB/$TOTAL_GB </span>"
+    TEXT="<span background=\"$RED\" foreground=\"$BLACK\"> $USED_GB/$TOTAL_GB </span>"
 elif [ "$PERCENT" -ge 75 ]; then
     TEXT="<span background=\"$ORANGE\" foreground=\"$BLACK\"> $USED_GB/$TOTAL_GB </span>"
 else

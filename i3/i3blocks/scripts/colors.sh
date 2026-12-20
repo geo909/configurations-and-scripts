@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Shared color palette for i3blocks scripts.
+# Shared color palette for i3blocks scripts, from the Yaru Dark palette (see i3/config).
 # Source this file in any block script: source "$(dirname "$0")/colors.sh"
 
-RED="#ff4d4d"
-ORANGE="#ffb347"
-YELLOW="#ffff66"
-LIME="#ccff33"
-GREEN_LIGHT="#66ff66"
-GREEN_DARK="#308035"
-GRAY="#888888"
-BLUE="#4da3ff"
-MAGENTA="#eb34d8"
-WHITE="#ffffff"
-BLACK="#000000"
+RED="#ff6d4c"
+ORANGE="#f99b11"
+YELLOW="#ffdc98"
+LIME="#b5e853"
+GREEN_LIGHT="#52d866"
+GREEN_DARK="#109b26"
+GRAY="#928986"
+TEAL="#4fb0ad"       # lightened Yaru-prussiangreen (#308280) so it reads on the dark bar
+MAGENTA="#ee80d6"
+WHITE="#fdfdfd"
+BLACK="#222222"

@@ -22,7 +22,7 @@ fi
 # Format Pango markup dynamically based on heat thresholds
 if [ "$TEMP" -ge 97 ]; then
     # Critical: Red background block
-    TEXT="<span background=\"$RED\" foreground=\"$WHITE\"> ${TEMP}°C </span>"
+    TEXT="<span background=\"$RED\" foreground=\"$BLACK\"> ${TEMP}°C </span>"
 elif [ "$TEMP" -ge 90 ]; then
     # Warning: Orange background block
     TEXT="<span background=\"$ORANGE\" foreground=\"$BLACK\"> ${TEMP}°C </span>"

@@ -16,7 +16,7 @@ STATUS=$(awk -v val="$LOAD_1" 'BEGIN {
 
 # Format the Pango markup dynamically based on urgency
 if [ "$STATUS" = "CRIT" ]; then
-    TEXT="<span background=\"$RED\" foreground=\"$WHITE\">$CPU_SYMBOL $LOAD_1  $LOAD_5  $LOAD_15 </span>"
+    TEXT="<span background=\"$RED\" foreground=\"$BLACK\">$CPU_SYMBOL $LOAD_1  $LOAD_5  $LOAD_15 </span>"
 elif [ "$STATUS" = "WARN" ]; then
     TEXT="<span background=\"$ORANGE\" foreground=\"$BLACK\">$CPU_SYMBOL $LOAD_1  $LOAD_5  $LOAD_15 </span>"
 else

@@ -38,7 +38,7 @@ esac
 
 # Map percentages to a 5-tier color scheme
 if [ "$PERCENT" -le 20 ]; then
-    COLOR="$RED"; FG="$WHITE"      # Red (White text for contrast)
+    COLOR="$RED"; FG="$BLACK"      # Red (dark text for contrast)
 elif [ "$PERCENT" -le 40 ]; then
     COLOR="$ORANGE"; FG="$BLACK"   # Orange
 elif [ "$PERCENT" -le 60 ]; then

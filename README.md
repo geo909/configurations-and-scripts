@@ -19,6 +19,10 @@ Symlink the `vifm` directory to `$HOME/.config/vifm`
 
 *Prerequisites:* Install `volume-icon-alsa`, `fbxkb` and any other thing that is being autostarted in the bottom of the config file.
 
+### Colours (Yaru palette)
+
+i3 window borders, both bars, the i3blocks colours and the conky panel share one palette taken from Yaru-prussiangreen-dark (GTK) and the "Yaru Dark" VS Code theme: backgrounds `#222222`/`#2c2c2c`, accent prussian green `#308280` (focused workspace, conky), orange `#df4a16` (focused window border, binding mode), red `#c7162b` (urgent). They stay dark in both light and dark mode. The values live in the `set $y_*` variables at the top of the appearance section of `i3/config`, in `i3/i3blocks/scripts/colors.sh` (`TEAL` is a lightened prussian green so it reads on the bar) and in `i3/conky/cpu.conf`; change them together. After editing, `$mod+Shift+r` reloads i3 and the bar, and `scripts/cpu-conky` restarts the conky panel.
+
 ### Session save/restore (i3-restore + Chrome windows per workspace)
 
 Restores layouts, terminals (xfce4-terminal), vim/ssh sessions and browsers after a login or reboot. Pieces:
