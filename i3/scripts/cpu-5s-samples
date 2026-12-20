@@ -1,18 +1,60 @@
-#!/bin/sh
-# Top two CPU users per atop sample (interval set in systemd/atop-user.service), last ~2 min,
-# fixed-width columns.
-# (Lives in a script because conky's ${execi} can't contain awk's braces.)
-atopsar -r "$(ls -t ~/.local/share/atop/atop_*.raw | head -1)" -c -O -b "$(date +%H:%M -d '-2 min')" | tail -10 |
-awk -F'|' '$0 !~ /^[0-9]/ { next }
-{
-  o = substr($1, 1, 8)
-  for (i = 1; i <= 2; i++) {
-    s = $i
-    if (i == 1) sub(/^[0-9:]+ +/, "", s)
-    sub(/^ +/, "", s); sub(/^[0-9]+ +/, "", s)
-    match(s, / +[0-9]+%[ ]*$/)
-    n = substr(s, 1, RSTART - 1); p = substr(s, RSTART); gsub(/ /, "", p)
-    o = o sprintf("  %-12.12s %4s", n, p)
-  }
-  print o
-}'
+#!/usr/bin/env python3
+"""Top CPU programs from the atop recording, with consecutive samples that share the same
+top program merged into one run: start time, how long it lasted, the top program's CPU
+(min-max) and the most frequent second-busiest program. CPU is % of the whole machine, summed over all
+processes with the same name (see atop_prc.py). A steady hog is one line, so short spikes
+by other programs stand out. Columns are fixed-width and share one character grid with cpu-offenders (the numbers
+line up across the panel's tables); conky/cpu.conf draws the matching header row.
+
+usage: cpu-5s-samples [--conky] [window_minutes=5] [max_lines=10]
+(max_lines: newest runs kept, to fit the panel. --conky colours the top program and dims the
+2nd with conky markup, so call it with ${execpi}, not ${execi}; the colours are set below.)
+"""
+import sys, time
+from collections import Counter
+
+from atop_prc import samples
+
+args = [a for a in sys.argv[1:] if a != "--conky"]
+conky = len(args) != len(sys.argv) - 1
+win = int(args[0]) if len(args) > 0 else 5
+max_lines = int(args[1]) if len(args) > 1 else 10
+TOP, SECOND, RESET = "${color 4fc3f7}", "${color 9a9a9a}", "${color}"  # conky colours
+
+
+def safe(name):  # conky would expand a "$" in a program name
+    return name.replace("$", "?") if conky else name
+
+by_epoch, interval, _ = samples(win)
+
+
+def rng(vals):
+    lo, hi = round(min(vals)), round(max(vals))
+    return f"{lo}%" if lo == hi else f"{lo}-{hi}%"
+
+
+def dur(s):
+    return f"{s}s" if s < 60 else f"{s // 60}m{s % 60:02d}"
+
+
+runs = []  # [name, first epoch, last epoch, [top pcts], {second-busiest: [pcts]}]
+for ep in sorted(by_epoch):
+    ranked = sorted(by_epoch[ep].items(), key=lambda kv: -kv[1])
+    (n1, p1), (n2, p2) = (ranked + [("", 0.0)] * 2)[:2]
+    if not runs or runs[-1][0] != n1:
+        runs.append([n1, ep, ep, [], {}])
+    r = runs[-1]
+    r[2] = ep
+    r[3].append(p1)
+    if n2:
+        r[4].setdefault(n2, []).append(p2)
+
+for name, t0, t1, tops, ups in runs[-max_lines:]:
+    line = f"{time.strftime('%H:%M:%S', time.localtime(t0))} {dur(t1 - t0 + interval):>6} "
+    top = f"{safe(name[:8]):<8} {rng(tops):>7}"
+    line += (TOP + top + RESET) if conky else top
+    if ups:
+        n, vals = max(ups.items(), key=lambda kv: len(kv[1]))  # ties keep first seen
+        second = f"  {safe(n[:8]):<8} {rng(vals):>7}"
+        line += (SECOND + second + RESET) if conky else second
+    print(line)
