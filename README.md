@@ -28,7 +28,7 @@ This repo is public, so keep work-specific settings out of these files. Put them
 
 ### Colours (Yaru palette)
 
-i3 window borders, both bars, the i3blocks colours and the conky panel share one palette taken from Yaru-prussiangreen-dark (GTK) and the "Yaru Dark" VS Code theme: dark greys for backgrounds, prussian green as the accent (focused workspace, conky), orange for the focused window border and binding mode, red for urgent. They stay dark in both light and dark mode. The terminal is the exception: the `builtin` xfce4-terminal palettes in `bin/auto-theme` (`TERMINAL`) carry the same Yaru colours for dark and light, with ANSI "blue" being prussian green, "yellow" amber and "red" Yaru red/orange. zsh (`zsh/.spaceshiprc.zsh`, syntax highlighting, autosuggestions, `ls`) deliberately uses only ANSI colour names, so it follows the terminal palette and stays readable in both modes. Don't put hex colours in the prompt. The master copy is the `set $y_*` block in the appearance section of `i3/config`; `i3/i3blocks/scripts/colors.sh` (`TEAL` is a lightened prussian green so it reads on the bar) and `i3/conky/cpu.conf` repeat the values by hand, so change all three together. After editing, `$mod+Shift+r` reloads i3 and the bar, and `scripts/cpu-conky` restarts the conky panel.
+i3 window borders, both bars, the i3blocks colours and the conky panel share one palette taken from Yaru-prussiangreen-dark (GTK) and the "Yaru Dark" VS Code theme: dark greys for backgrounds, prussian green as the accent (focused workspace, conky), orange for the focused window border and binding mode, red for urgent. They stay dark in both light and dark mode. The terminal is the exception: the `builtin` xfce4-terminal palettes in `bin/auto-theme` (`TERMINAL`) carry the same Yaru colours for dark and light, with ANSI "blue" being prussian green, "yellow" amber and "red" Yaru red/orange. zsh (`zsh/.spaceshiprc.zsh`, syntax highlighting, autosuggestions, `ls`) deliberately uses only ANSI colour names, so it follows the terminal palette and stays readable in both modes. Don't put hex colours in the prompt. The master copy is the `set $y_*` block in the appearance section of `i3/config`; `i3/i3blocks/scripts/colors.sh` (`TEAL` is a lightened prussian green so it reads on the bar) and `i3/conky/desk.conf` repeat the values by hand, so change all three together. After editing, `$mod+Shift+r` reloads i3 and the bar, and `scripts/desk-conky` restarts the conky panel.
 
 ### Monitor swap (manual and automatic)
 
@@ -82,7 +82,7 @@ Side effects of running `xfsettingsd` under i3 (kept on purpose):
 
 ### CPU spike monitor (conky + atop)
 
-A conky panel for the second monitor that helps find out what caused an occasional CPU spike. The conky shows the live view, and `atop` keeps the history so a spike can be looked up afterwards. The panel sits behind all windows (it is not part of the i3 layout), and `$mod+o` raises/lowers it on demand.
+A conky panel for the second monitor that helps find out what caused an occasional CPU spike. The conky shows the live view, and `atop` keeps the history so a spike can be looked up afterwards. The panel sits behind all windows (it is not part of the i3 layout), and `$mod+o` brings it to the front or hides it on demand.
 
 **Dependencies** (need sudo once): `sudo apt install conky-all atop`. Also used, all normally present: `xdotool`, `xrandr`, `python3`, `sed`, `column` (util-linux).
 
@@ -95,17 +95,17 @@ A conky panel for the second monitor that helps find out what caused an occasion
    systemctl --user daemon-reload
    systemctl --user enable --now atop-user.service
    ```
-3. Reload i3 (`$mod+Shift+c`). The config starts conky at login via `scripts/cpu-conky`. Run it by hand if the panel is ever missing.
+3. Reload i3 (`$mod+Shift+c`). The config starts conky at login via `scripts/desk-conky`. Run it by hand if the panel is ever missing.
 
 **Pieces**
 
 - `systemd/atop-user.service`: runs `atop` as a normal user and records to `~/.local/share/atop/atop_YYYYMMDD_HHMM.raw`, one file a day, deleting old files at service start (interval, samples per file and retention are in the unit; see Tuning). It runs niced. The system-wide `atop` service from the package keeps recording separately at its much coarser default (changing that needs root); this unit exists because root is not needed for it.
-- `conky/cpu.conf`: total CPU graph, per-core bars, the top processes right now (conky lists each pid separately, so a program with several processes shows up several times), the "worst offenders" summary and numbered core bars, a rolling list of top-CPU runs. Each block has a dim legend saying what its numbers are and which scale they use, from the scripts below.
+- `conky/desk.conf`: total CPU graph, per-core bars, the top processes right now (conky lists each pid separately, so a program with several processes shows up several times), the "worst offenders" summary and numbered core bars, a rolling list of top-CPU runs, and a closing orange "Selected i3 bindings" block, a hand-kept cheat-sheet (the bindings themselves live in `i3/config`). Each CPU block has a dim legend saying what its numbers are and which scale they use, from the scripts below.
 - `scripts/atop_prc.py`: shared reader for the recording. Sums each sample's CPU per program name over all its processes, as a percentage of the whole machine (so it matches the top "CPU" line). atop only offers per-program grouping as an interactive key, not as parseable output, so this parses `atop -P PRC`.
 - `scripts/cpu-offenders [minutes] [top_n] [spike_pct]`: the last N minutes by program (average and peak CPU), and the last sample above `spike_pct` of total CPU.
-- `scripts/cpu-5s-samples [minutes] [max_lines]`: the top programs per atop sample, merged by Python: consecutive samples with the same top program become one run line (start time, duration, its CPU range, most frequent second-busiest program), so a steady hog is one line and short spikes by other programs stand out. The sample length comes from the recording. With `--conky` it adds conky colour markup (top program bright, 2nd dimmed), which is why the panel calls it through `${execpi}`. Its format and `cpu-offenders`' share one character grid so the tables line up; the "Now" block is aligned to it with `${alignr}` in `i3/conky/cpu.conf`.
-- `scripts/cpu-conky`: (re)starts conky on the non-primary monitor, found through `xrandr`, and passes its index in `CONKY_HEAD`.
-- `scripts/cpu-toggle` (`$mod+o`): raises the panel above all windows, or lowers it again. The state is read from the X stacking order, so it stays correct after a conky restart. It uses libX11 through `ctypes` because `xdotool` can raise but not lower a window.
+- `scripts/cpu-5s-samples [minutes] [max_lines]`: the top programs per atop sample, merged by Python: consecutive samples with the same top program become one run line (start time, duration, its CPU range, most frequent second-busiest program), so a steady hog is one line and short spikes by other programs stand out. The sample length comes from the recording. With `--conky` it adds conky colour markup (top program bright, 2nd dimmed), which is why the panel calls it through `${execpi}`. Its format and `cpu-offenders`' share one character grid so the tables line up; the "Now" block is aligned to it with `${alignr}` in `i3/conky/desk.conf`.
+- `scripts/desk-conky`: (re)starts conky on the non-primary monitor, found through `xrandr`, and passes its index in `CONKY_HEAD`.
+- `scripts/desk-toggle` (`$mod+o`): brings the panel in front of the other windows, or hides it if it is already the front window. It keeps running while hidden (restarting it takes seconds). The front window is found from the X stacking order.
 
 **Looking at the history afterwards:** `atop -r ~/.local/share/atop/atop_*.raw`, then `b` to jump to a time, `t`/`T` to step through samples, `p` to group by program, `C` to sort by CPU. Without a log file argument `atop -r` reads the system log in `/var/log/atop`, which only has the coarse system-wide samples.
 
@@ -113,9 +113,9 @@ A conky panel for the second monitor that helps find out what caused an occasion
 
 - Interval and disk (measured when the interval was chosen): about 39 KB per sample (466 processes), so 2 s sampling was roughly 3.4 GB a day and 5 s about 1.4 GB a day. To change it, edit the two numbers at the end of `ExecStart` in the unit (interval and samples per file; keep their product at one day) and the `-mtime` value for retention. Samples are averages, so a spike shorter than the interval gets smoothed out. Without root atop has no kernel accounting, so a process that starts and exits within one interval may not appear.
 - The panel is an override-redirect window (`own_window_type = 'override'`) lowered to the bottom of the stack. Other options were tried and rejected: `dock` and `desktop` windows are still managed by i3 (stretched into a bar / floated over the layout), and `own_window = false` fails because another client owns the root window (`BadAccess`).
-- Conky measures `gap_x`/`gap_y` from the content width, not the whole window, so the values in `cpu.conf` are larger than the visible margin on purpose.
+- Conky measures `gap_x`/`gap_y` from the content width, not the whole window, so the values in `desk.conf` are larger than the visible margin on purpose.
 - `${execi}` arguments stop at the first `}` and treat `$` specially, so scripting does not work inside them; that is why the runs list lives in its own script.
-- Colours: `own_window_colour`, `own_window_argb_value` and `default_border_color` in `cpu.conf`.
+- Colours: `own_window_colour`, `own_window_argb_value` and `default_border_color` in `desk.conf`.
 
 ### Break tracker (please-take-a-break)
 

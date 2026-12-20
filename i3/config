@@ -54,7 +54,7 @@ hide_edge_borders none
 font pango:monospace 9
 
 # Yaru palette (Yaru-prussiangreen-dark GTK + the "Yaru Dark" VS Code theme). Kept dark in
-# both light and dark mode. i3blocks/scripts/colors.sh and i3/conky/cpu.conf use the same values.
+# both light and dark mode. i3blocks/scripts/colors.sh and i3/conky/desk.conf use the same values.
 set $y_bg       #222222
 set $y_bg2      #2c2c2c
 set $y_line     #343434
@@ -101,8 +101,8 @@ bindcode $mod+Ctrl+$q exec --no-startup-id bqclip
 
 # connect menu: bluetooth / audio output / vpn (Tab switches mode)
 bindcode $mod+$c exec --no-startup-id rofi-connect
-# toggle the background CPU conky above/below all windows
-bindcode $mod+$o exec --no-startup-id ~/.config/i3/scripts/cpu-toggle
+# bring the desk conky to the front, or hide it
+bindcode $mod+$o exec --no-startup-id ~/.config/i3/scripts/desk-toggle
 bindcode $mod+$i exec --no-startup-id rofi-windows
 bindcode $mod+Ctrl+$x --release exec --no-startup-id xkill
 
@@ -343,7 +343,7 @@ exec --no-startup-id flameshot
 exec --no-startup-id blueman-applet
 exec --no-startup-id redshift-gtk
 exec --no-startup-id systemctl --user start atop-user.service
-exec --no-startup-id ~/.config/i3/scripts/cpu-conky
+exec --no-startup-id ~/.config/i3/scripts/desk-conky
 # XFCE settings daemon: re-applies the keyboard layout (xfconf channel keyboard-layout)
 # when X resets it on dock/keyboard hotplug, and shows the display-switch popup
 exec --no-startup-id xfsettingsd

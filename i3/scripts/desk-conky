@@ -1,0 +1,7 @@
+#!/bin/sh
+# (Re)start the desk conky on the non-primary monitor,
+# found by xrandr order so it survives replugs. Conky reads CONKY_HEAD in desk.conf.
+cfg="$HOME/.config/i3/conky/desk.conf"
+head=$(xrandr --listmonitors | awk 'NR>1 && $2 !~ /\*/ {sub(":","",$1); print $1; exit}')
+pkill -f "conky -c .*i3/conky/desk.conf" 2>/dev/null
+exec env CONKY_HEAD="${head:-1}" conky -c "$cfg"

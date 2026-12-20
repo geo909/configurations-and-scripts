@@ -4,7 +4,7 @@ top program merged into one run: start time, how long it lasted, the top program
 (min-max) and the most frequent second-busiest program. CPU is % of the whole machine, summed over all
 processes with the same name (see atop_prc.py). A steady hog is one line, so short spikes
 by other programs stand out. Columns are fixed-width and share one character grid with cpu-offenders (the numbers
-line up across the panel's tables); conky/cpu.conf draws the matching header row.
+line up across the panel's tables); conky/desk.conf draws the matching header row.
 
 usage: cpu-5s-samples [--conky] [window_minutes=5] [max_lines=10]
 (max_lines: newest runs kept, to fit the panel. --conky colours the top program and dims the

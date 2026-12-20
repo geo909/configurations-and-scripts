@@ -1,0 +1,14 @@
+#!/bin/sh
+# Bring the desk conky to the front (mapping alone does not raise it); if it is already the front window, hide it instead.
+# It stays running while hidden (a restart takes seconds).
+wid=$(xdotool search --class conky-desk | head -n1)
+[ -n "$wid" ] || { echo "conky-desk is not running (start it with desk-conky)" >&2; exit 1; }
+hex=$(printf '0x%x' "$wid")
+# xwininfo lists the root's children top to bottom, so the first one is in front
+top=$(xwininfo -root -children | awk '$1 ~ /^0x/ {print $1; exit}')
+if xwininfo -id "$wid" | grep -q IsViewable && [ "$top" = "$hex" ]; then
+  xdotool windowunmap "$wid"
+else
+  xdotool windowmap "$wid"
+  xdotool windowraise "$wid"
+fi
