@@ -11,6 +11,12 @@ You may need to install `python3-pynvim` or a similarly-named package for the de
 
 Symlink the `vifm` directory to `$HOME/.config/vifm`
 
+## VS Code
+
+Symlink `vscode/settings.json` and `vscode/keybindings.json` to `~/.config/Code/User/`. The theme follows the system light/dark mode (`window.autoDetectColorScheme`, see "Auto light/dark theme" below: Light Modern by day, Yaru Dark at night; the Yaru extension is `adsoncicilioti.yaru-vscode`) and the font is Ubuntu Mono Regular.
+
+This repo is public, so keep work-specific settings out of these files. Put them in the work project's `.code-workspace` or `.vscode/settings.json` (both gitignored there); e.g. `dbt.allowListFolders` lives in the BI monorepo workspace file.
+
 ## i3
 
 1. Symlink `i3` to `$HOME/i3`
