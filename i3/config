@@ -348,6 +348,9 @@ exec --no-startup-id ~/.config/i3/scripts/desk-conky
 exec --no-startup-id xfsettingsd
 # Light/dark theme follows the sun (systemd/auto-theme.timer runs bin/auto-theme apply)
 exec --no-startup-id systemctl --user start auto-theme.timer
+# Break tracker daemon (systemd/please-take-a-break.service). Started from here because
+# plain i3 never reaches graphical-session.target, which the unit's [Install] hangs off.
+exec --no-startup-id systemctl --user start please-take-a-break.service
 
 ##############################################################################
 ##  BAR
