@@ -3,7 +3,8 @@
 # notification WARN seconds before. Started by i3 with the values from `set $swap_minutes`
 # and `set $swap_warn` in i3/config (exec_always, so $mod+Shift+r applies changes; a new
 # instance replaces the old one). Every swap, by key too, reloads i3 and so restarts the
-# countdown. 0 minutes = off.
+# countdown. 0 minutes = off. The time of the next swap is published in $NEXT for the bar
+# block (i3blocks/scripts/swap.sh), which shows the countdown.
 # Usage: auto-swap-sides MINUTES [WARN_SECONDS]      (MINUTES may be fractional, for testing)
 # Test without touching the monitors: SWAP_CMD="swap-sides --dry-run" auto-swap-sides 0.3 5
 
@@ -11,6 +12,7 @@ MINUTES="${1:-0}"
 WARN="${2:-10}"
 SWAP_CMD="${SWAP_CMD:-$(dirname "$(readlink -f "$0")")/swap-sides}"
 LOCK="${XDG_RUNTIME_DIR:-/tmp}/auto-swap-sides.lock"
+NEXT="${XDG_RUNTIME_DIR:-/tmp}/auto-swap-sides.next"   # epoch second of the next swap
 
 # Single instance: every i3 reload re-runs exec_always (and swap-sides itself reloads i3),
 # so kill every other running timer. Found by process, not a pidfile: a pidfile got
@@ -29,14 +31,18 @@ trap 'exit 0' TERM INT
 
 INTERVAL=$(awk -v m="$MINUTES" 'BEGIN { printf "%d", m * 60 }')
 if [ "$INTERVAL" -le 0 ]; then
+    rm -f "$NEXT"; pkill -RTMIN+14 i3blocks
     exit 0   # disabled
 fi
 if [ "$INTERVAL" -le "$WARN" ]; then
     echo "auto-swap-sides: interval (${INTERVAL}s) must be longer than the warning (${WARN}s)" >&2
+    rm -f "$NEXT"; pkill -RTMIN+14 i3blocks
     exit 1
 fi
 
 while true; do
+    echo $(($(date +%s) + INTERVAL)) > "$NEXT"
+    pkill -RTMIN+14 i3blocks   # refresh the bar countdown
     sleep $((INTERVAL - WARN)) & wait $!
     # nothing to swap with a single monitor
     [ "$(i3-msg -t get_outputs | jq '[.[] | select(.active and .name != "xroot-0")] | length')" -ge 2 ] || continue

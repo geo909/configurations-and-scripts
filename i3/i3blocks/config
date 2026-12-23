@@ -28,7 +28,7 @@ interval=1
 
 [swap]
 command=~/.config/i3/i3blocks/scripts/swap.sh
-interval=10
+interval=5
 signal=14
 
 [vpn]
