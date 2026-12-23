@@ -109,7 +109,7 @@ A conky panel for the second monitor that helps find out what caused an occasion
 
 ### Break tracker (please-take-a-break)
 
-The streak of work without a break lives in its own repo, `~/git/please-take-a-break` (private for now). A user daemon watches X idle time; long enough without input counts as a break. Only glue lives here: `i3/i3blocks/scripts/streak.sh` (the `[streak]` bar block; left click toggles a notification snooze) and `systemd/please-take-a-break.service`. The break threshold, emoji ladder and notification texts are in `~/.config/please-take-a-break/config.toml`, not tracked anywhere.
+The streak of work without a break lives in its own repo, `~/git/please-take-a-break` (private for now). A user daemon watches X idle time; long enough without input counts as a break. Only glue lives here: `i3/i3blocks/scripts/streak.sh` (the `[streak]` bar block; right click mutes sounds until the next break) and `systemd/please-take-a-break.service`. The break threshold, emoji ladder and notification texts are in `~/.config/please-take-a-break/config.toml`, not tracked anywhere.
 
 1. `cd ~/git/please-take-a-break && uv tool install -e . && ptab init`
 2. Symlink `systemd/please-take-a-break.service` into `~/.config/systemd/user/`. `i3/config` starts it at login (plain i3 never reaches `graphical-session.target`, so `enable` alone does nothing); to start it now, `systemctl --user start please-take-a-break.service`

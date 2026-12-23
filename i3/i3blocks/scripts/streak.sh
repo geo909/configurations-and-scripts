@@ -4,12 +4,12 @@
 # ~/.config/please-take-a-break/config.toml. Refreshed instantly via the [streak] signal in
 # i3blocks/config (the daemon sends it when you step up a rung or take a break); the
 # interval keeps the minute counter moving.
-# Left click: snooze notifications (length in the snooze call below), click again to cancel.
+# Right click: mute the sounds until the next break, click again to unmute.
 
 PTAB="$HOME/.local/bin/ptab"
 
-if [ "$BLOCK_BUTTON" = "1" ]; then
-    "$PTAB" snooze 30 --toggle >/dev/null 2>&1
+if [ "$BLOCK_BUTTON" = "3" ]; then
+    "$PTAB" mute --toggle >/dev/null 2>&1
 fi
 
 # Drop the "Since break" caption to save bar space (minutes + emoji only)
