@@ -38,7 +38,7 @@ Default layout: X's primary monitor carries the full bar and the tray, and the o
 
 ### Workspace names
 
-Workspaces are plain numbers until renamed. `$mod+n` (`i3/scripts/rename.sh`) asks for a name through rofi and labels the workspace with its number in bold orange followed by the name; an empty name resets it. The label must start with `N:` so i3 keeps the workspace number (pins and `$mod+N` match on it); the bars hide that prefix with `strip_workspace_numbers`. The label format and colour are in the script, the bar tab colours in the `bar {}` blocks of `i3/config`.
+Workspaces are plain numbers until renamed. A second set sits on the F-keys (`$mod+F1` and up, with the same `Ctrl`/`Shift` variants as the number row): i3 numbers them after the number-row ones, but the bar shows the key (`$wsf*` in `i3/config`), and they are split between the monitor groups like the number row. `$mod+n` (`i3/scripts/rename.sh`) asks for a name through rofi and labels the workspace with its number (or F-key) in bold orange followed by the name; an empty name resets it. The label must start with `N:` so i3 keeps the workspace number (pins and `$mod+N` match on it); the bars hide that prefix with `strip_workspace_numbers`. The label format and colour are in the script, the bar tab colours in the `bar {}` blocks of `i3/config`.
 
 ### Auto light/dark theme (follows the sun, like redshift)
 

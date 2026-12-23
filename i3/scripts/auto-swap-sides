@@ -47,7 +47,7 @@ while true; do
     # nothing to swap with a single monitor
     [ "$(i3-msg -t get_outputs | jq '[.[] | select(.active and .name != "xroot-0")] | length')" -ge 2 ] || continue
     notify-send -t $((WARN * 1000)) -h string:x-canonical-private-synchronous:auto-swap-sides \
-        "Swapping monitors in ${WARN}s" "Workspaces 1-6 and 7-10 trade sides."
+        "Swapping monitors in ${WARN}s" "The two workspace groups trade sides."
     sleep "$WARN" & wait $!
     # foreground on purpose: its i3 reload starts a fresh timer that kills this one, and
     # bash holds that SIGTERM until the swap has finished

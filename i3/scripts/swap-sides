@@ -13,8 +13,9 @@ import subprocess
 import sys
 
 DRY = "--dry-run" in sys.argv
-GROUP_A = range(1, 7)    # default sides: see pins/default.conf
-GROUP_B = range(7, 11)
+# number row + F-keys; keep in step with pins/*.conf and i3blocks/scripts/swap.sh
+GROUP_A = [*range(1, 7), *range(11, 17)]    # default sides: see pins/default.conf
+GROUP_B = [*range(7, 11), *range(17, 21)]
 PINS = os.path.join(os.path.dirname(os.path.realpath(__file__)), "..", "pins")
 
 
@@ -60,11 +61,11 @@ def other(name):
 
 
 if group_a:
-    a_target = other(group_a[0]["output"])             # 1-6 go to the other monitor
+    a_target = other(group_a[0]["output"])             # group A goes to the other monitor
 elif group_b:
-    a_target = group_b[0]["output"] if group_b[0]["output"] in pair else left  # 1-6 take 7-10's place
+    a_target = group_b[0]["output"] if group_b[0]["output"] in pair else left  # A takes B's place
 else:
-    notify("no workspaces 1-10 to move")
+    notify("no workspaces to move")
     sys.exit(0)
 b_target = other(a_target)
 

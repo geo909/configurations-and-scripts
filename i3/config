@@ -197,7 +197,8 @@ bindcode $mod+$n exec sh ~/.config/i3/scripts/rename.sh
 bindsym $mod+Ctrl+Right workspace next
 bindsym $mod+Ctrl+Left workspace prev
 
-# Workspace names: plain numbers (rename on the fly with the rename binding)
+# Workspace names: plain numbers, the F-key ones "number:label" so the bar shows the key while
+# i3 still matches on the number (rename on the fly with the rename binding)
 set $ws1 1
 set $ws2 2
 set $ws3 3
@@ -208,6 +209,16 @@ set $ws7 7
 set $ws8 8
 set $ws9 9
 set $ws0 10
+set $wsf1 11:F1
+set $wsf2 12:F2
+set $wsf3 13:F3
+set $wsf4 14:F4
+set $wsf5 15:F5
+set $wsf6 16:F6
+set $wsf7 17:F7
+set $wsf8 18:F8
+set $wsf9 19:F9
+set $wsf10 20:F10
 # swap the two workspace groups between the monitors (head-position variety, see scripts/swap-sides)
 bindcode $mod+Shift+$p exec --no-startup-id ~/.config/i3/scripts/swap-sides
 
@@ -237,6 +248,16 @@ bindsym $mod+7 workspace number $ws7
 bindsym $mod+8 workspace number $ws8
 bindsym $mod+9 workspace number $ws9
 bindsym $mod+0 workspace number $ws0
+bindsym $mod+F1 workspace number $wsf1
+bindsym $mod+F2 workspace number $wsf2
+bindsym $mod+F3 workspace number $wsf3
+bindsym $mod+F4 workspace number $wsf4
+bindsym $mod+F5 workspace number $wsf5
+bindsym $mod+F6 workspace number $wsf6
+bindsym $mod+F7 workspace number $wsf7
+bindsym $mod+F8 workspace number $wsf8
+bindsym $mod+F9 workspace number $wsf9
+bindsym $mod+F10 workspace number $wsf10
 
 # Move focused container to workspace (stay on current)
 bindsym $mod+Ctrl+1 move container to workspace number $ws1
@@ -249,6 +270,16 @@ bindsym $mod+Ctrl+7 move container to workspace number $ws7
 bindsym $mod+Ctrl+8 move container to workspace number $ws8
 bindsym $mod+Ctrl+9 move container to workspace number $ws9
 bindsym $mod+Ctrl+0 move container to workspace number $ws0
+bindsym $mod+Ctrl+F1 move container to workspace number $wsf1
+bindsym $mod+Ctrl+F2 move container to workspace number $wsf2
+bindsym $mod+Ctrl+F3 move container to workspace number $wsf3
+bindsym $mod+Ctrl+F4 move container to workspace number $wsf4
+bindsym $mod+Ctrl+F5 move container to workspace number $wsf5
+bindsym $mod+Ctrl+F6 move container to workspace number $wsf6
+bindsym $mod+Ctrl+F7 move container to workspace number $wsf7
+bindsym $mod+Ctrl+F8 move container to workspace number $wsf8
+bindsym $mod+Ctrl+F9 move container to workspace number $wsf9
+bindsym $mod+Ctrl+F10 move container to workspace number $wsf10
 
 # Move focused container to workspace and follow it
 bindsym $mod+Shift+1 move container to workspace number $ws1; workspace number $ws1
@@ -261,6 +292,16 @@ bindsym $mod+Shift+7 move container to workspace number $ws7; workspace number $
 bindsym $mod+Shift+8 move container to workspace number $ws8; workspace number $ws8
 bindsym $mod+Shift+9 move container to workspace number $ws9; workspace number $ws9
 bindsym $mod+Shift+0 move container to workspace number $ws0; workspace number $ws0
+bindsym $mod+Shift+F1 move container to workspace number $wsf1; workspace number $wsf1
+bindsym $mod+Shift+F2 move container to workspace number $wsf2; workspace number $wsf2
+bindsym $mod+Shift+F3 move container to workspace number $wsf3; workspace number $wsf3
+bindsym $mod+Shift+F4 move container to workspace number $wsf4; workspace number $wsf4
+bindsym $mod+Shift+F5 move container to workspace number $wsf5; workspace number $wsf5
+bindsym $mod+Shift+F6 move container to workspace number $wsf6; workspace number $wsf6
+bindsym $mod+Shift+F7 move container to workspace number $wsf7; workspace number $wsf7
+bindsym $mod+Shift+F8 move container to workspace number $wsf8; workspace number $wsf8
+bindsym $mod+Shift+F9 move container to workspace number $wsf9; workspace number $wsf9
+bindsym $mod+Shift+F10 move container to workspace number $wsf10; workspace number $wsf10
 
 ##############################################################################
 ##  WINDOW RULES

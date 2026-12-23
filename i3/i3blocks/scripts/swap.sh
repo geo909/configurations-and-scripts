@@ -31,15 +31,16 @@ if [ "$n" -lt 2 ]; then
     exit 0
 fi
 
-# output holding workspaces 1-6; if there are none, it is the one that does not hold 7-10
+# output holding group A; if it has no workspaces, the one that does not hold group B
+# (same groups as GROUP_A / GROUP_B in i3/scripts/swap-sides)
 ws=$(i3-msg -t get_workspaces)
-holder=$(jq -r '[.[] | select(.num >= 1 and .num <= 6)] | sort_by(.num) | .[0].output // empty' <<<"$ws")
+holder=$(jq -r '[.[] | select((.num >= 1 and .num <= 6) or (.num >= 11 and .num <= 16))] | sort_by(.num) | .[0].output // empty' <<<"$ws")
 if [ -z "$holder" ]; then
-    b=$(jq -r '[.[] | select(.num >= 7 and .num <= 10)] | sort_by(.num) | .[0].output // empty' <<<"$ws")
+    b=$(jq -r '[.[] | select((.num >= 7 and .num <= 10) or (.num >= 17 and .num <= 20))] | sort_by(.num) | .[0].output // empty' <<<"$ws")
     holder=$(jq -r --arg b "$b" '[.[0].name, .[-1].name] | map(select(. != $b)) | .[0] // empty' <<<"$outs")
 fi
 
-# filled = holds 1-6
+# filled = holds group A
 left=$(jq -r '.[0].name' <<<"$outs")
 if [ "$holder" = "$left" ]; then l="●"; r="○"; else l="○"; r="●"; fi
 
