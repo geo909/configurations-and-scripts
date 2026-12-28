@@ -105,6 +105,9 @@ bindcode $mod+$c exec --no-startup-id rofi-connect
 bindcode $mod+$o exec --no-startup-id ~/.config/i3/scripts/desk-toggle
 bindcode $mod+$i exec --no-startup-id rofi-windows
 bindcode $mod+Ctrl+$x --release exec --no-startup-id xkill
+# show or hide Slack (see the Slack rule under Window rules). Centring happens here because
+# i3 cannot centre a window while it is hidden in the scratchpad
+bindcode $mod+$x [class="(?i)^slack$"] scratchpad show, move position center
 
 # clipboard manager
 bindcode $alt + ctrl + $v exec diodon
@@ -312,8 +315,12 @@ for_window [title="alsamixer"] floating enable border pixel 1
 for_window [title="Bluetooth Devices"] floating enable resize set 600 500
 for_window [class="flameshot"] floating enable
 
-# switch to workspace with urgent window automatically
-for_window [urgent=latest] focus
+# Slack floats in the scratchpad, sticky so it follows workspace switches on its monitor
+for_window [class="(?i)^slack$"] floating enable, sticky enable, move scratchpad, resize set 70 ppt 80 ppt
+
+# switch to workspace with urgent window automatically, except for Slack: a new message
+# must not pull it out of the scratchpad
+for_window [urgent=latest class="^(?![Ss]lack$)"] focus
 
 ##############################################################################
 ##  I3 CONTROL AND MODES
@@ -374,6 +381,7 @@ mode "resize" {
 ##  AUTOSTART
 ##############################################################################
 
+exec --no-startup-id slack
 exec --no-startup-id diodon
 exec --no-startup-id pasystray
 exec --no-startup-id xfce4-power-manager 
