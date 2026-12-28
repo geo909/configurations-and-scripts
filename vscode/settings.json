@@ -83,5 +83,6 @@
     "gitlens.views.branches.files.layout": "tree",
     "claudeCode.preferredLocation": "panel",
     "security.workspace.trust.untrustedFiles": "open",
-    "explorer.confirmDelete": false
+    "explorer.confirmDelete": false,
+    "chat.viewSessions.orientation": "stacked"
 }
