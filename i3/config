@@ -448,3 +448,8 @@ bar {
 		binding_mode       $y_orange   $y_orange   $y_fg
 	}
 }
+
+# voxtype dictation: $mod+; English, $mod+Shift+; Greek (keycode 47, same in both layouts)
+exec --no-startup-id ~/.local/bin/voxtype
+bindcode --release $mod+47 exec --no-startup-id ~/.local/bin/voxtype record toggle
+bindcode --release $mod+Shift+47 exec --no-startup-id ~/.local/bin/voxtype record toggle --profile greek
