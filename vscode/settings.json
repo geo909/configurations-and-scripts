@@ -84,5 +84,8 @@
     "claudeCode.preferredLocation": "panel",
     "security.workspace.trust.untrustedFiles": "open",
     "explorer.confirmDelete": false,
-    "chat.viewSessions.orientation": "stacked"
+    "chat.viewSessions.orientation": "stacked",
+    "workbench.editorAssociations": {
+        "*.md": "vscode.markdown.preview.editor"
+    }
 }
