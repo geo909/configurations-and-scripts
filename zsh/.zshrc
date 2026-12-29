@@ -80,7 +80,19 @@ bindkey '^j' autosuggest-execute
 
 # ---------- NVM ----------
 export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+# --no-use skips nvm's own activation of the default Node, which slows down every
+# new shell. The lines below put that version on PATH instead.
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh" --no-use
+() {
+  [[ -r $NVM_DIR/alias/default ]] || return 0
+  local want=${"$(<$NVM_DIR/alias/default)"#v}
+  local found=($NVM_DIR/versions/node/v${want}(|.*)(Nn/))
+  if (( $#found )); then
+    export PATH=${found[-1]}/bin:$PATH
+  else
+    print -u2 "zshrc: no installed Node matches nvm's default '$want' (set it to a version number)"
+  fi
+}
 [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 
 # ---------- Misc ----------
