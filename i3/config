@@ -78,8 +78,9 @@ client.urgent           $y_error    $y_error    $y_fg   $y_error     $y_error
 ##  LAUNCHERS AND APPS
 ##############################################################################
 
-# start a terminal
-bindsym $mod+Return exec i3-sensible-terminal
+# start a terminal: ask the running Ghostty for a window over D-Bus, which skips
+# the slow snap startup. Falls back to starting it if none is running.
+bindsym $mod+Return exec --no-startup-id gdbus call --session --dest com.mitchellh.ghostty --object-path /com/mitchellh/ghostty --method org.gtk.Actions.Activate new-window '[]' '{}' || ghostty
 
 # kill focused window
 bindcode $mod+$q kill
@@ -381,6 +382,8 @@ mode "resize" {
 ##  AUTOSTART
 ##############################################################################
 
+# Ghostty stays running without a window, so that the first terminal is fast too
+exec --no-startup-id ghostty --gtk-single-instance=true --initial-window=false
 exec --no-startup-id slack
 exec --no-startup-id diodon
 exec --no-startup-id pasystray

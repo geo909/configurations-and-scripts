@@ -21,6 +21,8 @@ This repo is public, so keep work-specific settings out of these files. Put them
 
 Install it (`sudo snap install ghostty --classic`) and symlink the `ghostty` directory to `~/.config/ghostty`. Scripts run `i3-sensible-terminal`, which starts `$TERMINAL` (set in `profile/.profile_george`; log in again after changing it).
 
+Starting the snap takes seconds, so one Ghostty stays running (`quit-after-last-window-closed` in `ghostty/config.ghostty`, autostarted by `i3/config`) and `$mod+Return` asks it for a window over D-Bus. That binding names Ghostty, so change it too when switching terminals.
+
 ## i3
 
 1. Symlink `i3` to `~/.config/i3` (the config and scripts refer to each other through that path)
