@@ -6,17 +6,15 @@ dark when the sun is below `elevation-high` (so it flips as redshift starts to
 fade, earlier than sunset), light again when it rises above it, with a small
 hysteresis. The theme is applied live through xfsettingsd (xfconf) plus the
 GNOME color-scheme (Chrome, VS Code, GTK4/libadwaita), which apps read through
-xdg-desktop-portal (see xdg-desktop-portal/portals.conf). xfce4-terminal colours are
-set through xfconf too (open windows update live); the schemes are picked in
-auto-theme/auto-theme.conf.
+xdg-desktop-portal (see xdg-desktop-portal/portals.conf). The terminal follows it
+on its own (ghostty/config.ghostty).
 
-Usage: auto-theme [apply|toggle|light|dark|auto|list|status [--porcelain] [--at ISO]]
+Usage: auto-theme [apply|toggle|light|dark|auto|status [--porcelain] [--at ISO]]
   apply   follow the sun (default; run by the systemd timer). A manual choice
           stays until the sun next crosses the threshold, then auto resumes.
   toggle  flip the current theme manually (i3 keybinding / bar click)
   light|dark  force a theme manually
   auto    drop the manual choice and follow the sun right away
-  list    show the installed terminal colour schemes (choose in auto-theme/auto-theme.conf)
   status  show elevation and state (--at 2026-12-20T17:30 simulates a local time)
 """
 import configparser
@@ -29,28 +27,10 @@ import sys
 
 HERE = os.path.dirname(os.path.realpath(__file__))
 CONF = os.path.join(HERE, "..", "redshift", "redshift.conf")
-THEME_CONF = os.path.join(HERE, "..", "auto-theme", "auto-theme.conf")
-SCHEME_DIRS = ["~/.local/share/xfce4/terminal/colorschemes", "/usr/share/xfce4/terminal/colorschemes"]
 STATE = os.path.join(os.environ.get("XDG_STATE_HOME", os.path.expanduser("~/.local/state")),
                      "auto-theme.json")
 HYSTERESIS = 2.0  # degrees
 THEMES = {"light": "Yaru-prussiangreen", "dark": "Yaru-prussiangreen-dark"}
-# xfce4-terminal "builtin" colours: the Yaru palette (see README, Colours). ANSI "blue" is
-# prussian green (#308280, lightened on the dark background), so zsh/ls/vim blues match i3.
-TERMINAL = {
-    "dark": {
-        "color-foreground": "#fdfdfd",
-        "color-background": "#222222",
-        "color-palette": "#343434;#ff6d4c;#52d866;#f99b11;#4fb0ad;#ee80d6;#60d4fd;#c2c2c2;"
-                         "#928986;#ff8a6b;#69ff94;#ffdc98;#6fcfc9;#ffa2eb;#98e4ff;#ffffff",
-    },
-    "light": {
-        "color-foreground": "#3d3d3d",
-        "color-background": "#ffffff",
-        "color-palette": "#2e3436;#c7162b;#0f8a24;#b86e00;#308280;#a1409a;#0a7ea3;#babdb6;"
-                         "#6b6663;#df4a16;#109b26;#c98a00;#3e9c99;#b85fa8;#1b95c4;#888a85",
-    },
-}
 BAR_SIGNAL = "RTMIN+11"  # i3blocks [theme] block, see i3/i3blocks/config
 
 
@@ -121,71 +101,6 @@ def set_theme(mode):
         "prefer-dark" if mode == "dark" else "default")
 
 
-def scheme_file(name):
-    for d in SCHEME_DIRS:
-        path = os.path.join(os.path.expanduser(d), name + ".theme")
-        if os.path.exists(path):
-            return path
-    return None
-
-
-def terminal_values(mode):
-    """xfconf key -> (type, value) for the scheme chosen for this mode."""
-    cp = configparser.ConfigParser(interpolation=None)
-    cp.read(THEME_CONF)
-    name = cp.get("terminal", mode, fallback="builtin")
-    if name != "builtin":
-        path = scheme_file(name)
-        if path is None:
-            print(f"auto-theme: terminal scheme '{name}' not found, using builtin", file=sys.stderr)
-        else:
-            sc = configparser.ConfigParser(interpolation=None)
-            sc.optionxform = str  # keys are case-sensitive and include Name[xx]
-            sc.read(path)
-            d = dict(sc["Scheme"])
-            vals = {
-                "color-foreground": ("string", d.get("ColorForeground", "")),
-                "color-background": ("string", d.get("ColorBackground", "")),
-                "color-palette": ("string", d.get("ColorPalette", "")),
-                "tab-activity-color": ("string", d.get("TabActivityColor", "#aa0000")),
-            }
-            for key, prefix in (("cursor", "ColorCursor"), ("selection", "ColorSelection"),
-                                ("bold", "ColorBold")):
-                use_default = d.get(prefix + "UseDefault", "TRUE" if prefix not in d else "FALSE")
-                if key == "cursor":  # schemes have no ColorCursorUseDefault: set means use it
-                    use_default = "FALSE" if d.get(prefix) else "TRUE"
-                vals[f"color-{key}"] = ("string", d.get(prefix, ""))
-                vals[f"color-{key}-use-default"] = ("bool", "true" if use_default.upper() == "TRUE"
-                                                    else "false")
-            if "ColorSelectionBackground" in d:
-                vals["color-selection-background"] = ("string", d["ColorSelectionBackground"])
-            return vals
-    return {k: ("string", v) for k, v in TERMINAL[mode].items()} | {
-        "color-cursor": ("string", ""), "color-cursor-use-default": ("bool", "true"),
-        "color-selection": ("string", ""), "color-selection-use-default": ("bool", "true"),
-        "color-bold": ("string", ""), "color-bold-use-default": ("bool", "true"),
-    }
-
-
-def set_terminal(mode):
-    for key, (typ, value) in terminal_values(mode).items():
-        prop = ["-c", "xfce4-terminal", "-p", "/" + key]
-        have = subprocess.run(["xfconf-query", *prop], capture_output=True, text=True).stdout.strip()
-        if have != value:
-            run("xfconf-query", *prop, "-n", "-t", typ, "-s", value)
-
-
-def list_schemes():
-    print("terminal schemes (use in auto-theme/auto-theme.conf):\n  builtin")
-    names = set()
-    for d in SCHEME_DIRS:
-        d = os.path.expanduser(d)
-        if os.path.isdir(d):
-            names |= {f[:-6] for f in os.listdir(d) if f.endswith(".theme")}
-    for n in sorted(names):
-        print("  " + n)
-
-
 def refresh_bar():
     run("pkill", f"-{BAR_SIGNAL}", "-x", "i3blocks")
 
@@ -206,7 +121,6 @@ def apply(override=None, clear=False):
     effective = state.get("override", new_auto)
     if effective != current_theme():
         set_theme(effective)
-    set_terminal(effective)  # every run: no-op when equal, heals drift
     refresh_bar()
     return effective
 
@@ -242,8 +156,6 @@ def main():
         apply(override=cmd)
     elif cmd == "auto":
         apply(clear=True)
-    elif cmd == "list":
-        list_schemes()
     elif cmd == "status":
         status(args[1:])
     else:

@@ -26,13 +26,14 @@ export PIP_REQUIRE_VIRTUALENV=true
 export EDITOR=/usr/bin/nvim
 export CLIPBOARD_MANAGER=diodon
 
+# what i3-sensible-terminal starts
+export TERMINAL=ghostty
+
 if lsb_release -a | grep -q Manjaro
     then 
         export BROWSER=/usr/bin/firefox
-        export TERMINAL=lxterminal
     else
         export BROWSER=/usr/bin/google-chrome
-        export TERMINAL=xfce4-terminal
 fi
 
 # pyenv

@@ -67,8 +67,8 @@ set visualbell                  " This is actually for pycharm, otherwise it bee
 
 
 " Terminal
-"" Run xfce4-terminal on shortcut
-nnoremap <a-t> :silent !xfce4-terminal &<cr>
+"" Open a terminal on shortcut
+nnoremap <a-t> :silent !i3-sensible-terminal &<cr>
 
 " Neovim terminal
 "" Map <Esc> to exit terminal-mode:

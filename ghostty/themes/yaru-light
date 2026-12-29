@@ -1,0 +1,19 @@
+# Yaru palette, see README "Colours". ANSI "blue" is prussian green, so zsh/ls/vim blues match i3.
+palette = 0=#2e3436
+palette = 1=#c7162b
+palette = 2=#0f8a24
+palette = 3=#b86e00
+palette = 4=#308280
+palette = 5=#a1409a
+palette = 6=#0a7ea3
+palette = 7=#babdb6
+palette = 8=#6b6663
+palette = 9=#df4a16
+palette = 10=#109b26
+palette = 11=#c98a00
+palette = 12=#3e9c99
+palette = 13=#b85fa8
+palette = 14=#1b95c4
+palette = 15=#888a85
+background = #ffffff
+foreground = #3d3d3d

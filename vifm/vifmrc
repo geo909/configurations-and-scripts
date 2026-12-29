@@ -199,7 +199,7 @@ filetype Session.vim nvim -S Session.vim
 " TeX files
 filextype *.tex texgvim %f 
 "filextype *.tex gvim --servername GVIM %f &
-"filextype *.tex lxterminal -e vim --servername GVIM %f &
+"filextype *.tex i3-sensible-terminal -e vim --servername GVIM %f &
 
 " Pdf
 filetype *.pdf zathura %f &, evince %f, acroread %f, xpdf %f
@@ -371,7 +371,7 @@ set vifminfo=dhistory,chistory,state,tui,shistory,
 nmap s :shell<cr>
 nmap S :sort<cr>
 nmap w :view<cr>
-"nmap o :!lxterminal -e nvim %f<cr> &
+"nmap o :!i3-sensible-terminal -e nvim %f<cr> &
 "nmap o :!nvim '%f' &<cr> 
 
 " Open file in the background using its default program
@@ -392,7 +392,7 @@ nmap i cw
 nmap ,f :!thunar &<cr>
 
 " Opening console in current directory
-nmap ,t :!lxterminal &<cr>
+nmap ,t :!i3-sensible-terminal &<cr>
 
 " Opening nvim to edit .vifmrc
 nmap ,c :execute ':!nvim $MYVIFMRC' | restart<cr>
@@ -424,7 +424,7 @@ set locateprg="locate -i %a"
 nmap <C-l> :locate<space>
 
 " Open in new window
-nmap <C-o> :!lxterminal -e vifm %D & <CR>
+nmap <C-o> :!i3-sensible-terminal -e vifm %D & <CR>
 
 " Set syscalls to see progress of cp, etc
 set syscalls

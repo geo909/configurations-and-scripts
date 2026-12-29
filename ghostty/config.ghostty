@@ -1,0 +1,8 @@
+# Follows the desktop light/dark setting (see README, "Auto light/dark theme").
+# The palettes are in themes/.
+theme = light:yaru-light,dark:yaru-dark
+font-family = Ubuntu Mono
+font-size = 14
+
+# No GTK header bar: i3 draws the border like for any other window.
+gtk-titlebar = false
