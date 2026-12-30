@@ -9,3 +9,6 @@ gtk-titlebar = false
 
 # Keep running with no windows open: starting the snap again takes seconds.
 quit-after-last-window-closed = false
+
+# Close without asking, even when a process is still running.
+confirm-close-surface = false
