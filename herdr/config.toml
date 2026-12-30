@@ -1,0 +1,14 @@
+onboarding = false
+
+[ui]
+prompt_new_workspace_name = true
+sidebar_max_width = 60
+sidebar_width = 40
+
+[ui.sidebar.agents]
+row_gap = 1
+rows = [["state_icon", "workspace", "tab"], ["terminal_title_stripped"], ["state_text", "agent"]]
+
+[theme]
+# Use the host terminal's colours, so herdr follows Ghostty in light and dark mode
+name = "terminal"

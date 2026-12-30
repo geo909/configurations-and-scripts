@@ -25,6 +25,12 @@ Install it (`sudo snap install ghostty --classic`) and symlink the `ghostty` dir
 
 Starting the snap takes seconds, so one Ghostty stays running (`quit-after-last-window-closed` in `ghostty/config.ghostty`, autostarted by `i3/config`) and `$mod+Return` asks it for a window over D-Bus. That binding names Ghostty, so change it too when switching terminals.
 
+## herdr
+
+Symlink `herdr/config.toml` to `~/.config/herdr/config.toml` (only that file; the directory also holds logs and session state). Its theme setting makes herdr's own UI use the terminal's colours.
+
+Known limitation: herdr's stable release doesn't tell programs in its panes when the light/dark mode changes ([herdr #4183](https://github.com/herdrdev/herdr/issues/4183)). One that was already running, such as Claude Code, keeps the old colours until you run `/theme` in it or restart it.
+
 ## i3
 
 1. Symlink `i3` to `~/.config/i3` (the config and scripts refer to each other through that path)
