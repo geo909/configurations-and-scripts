@@ -7,6 +7,8 @@
 
 You may need to install `python3-pynvim` or a similarly-named package for the deoplete plugin to work.
 
+Colours come from the terminal, so Neovim follows the light/dark theme. Setting `background`, `termguicolors` or a colorscheme (see `nvim/plugin/colours.vim`) can break that.
+
 ## Vifm
 
 Symlink the `vifm` directory to `$HOME/.config/vifm`

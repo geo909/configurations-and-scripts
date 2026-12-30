@@ -1,7 +1,4 @@
-colorscheme gruvbox
-set background=dark
-"set background=light
-let g:airline_theme= 'gruvbox'
+let g:airline_theme= 'term'
 set cursorline
 
 " My theme
